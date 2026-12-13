@@ -1,0 +1,99 @@
+# Редактор сайта (Sveltia CMS). Каждое сохранение — коммит в main,
+# сервер подхватывает его таймером space-deploy и пересобирает сайт.
+backend:
+  name: github
+  repo: ashirovazizz/space
+  branch: main
+  # вход только по токену: OAuth-сервера у сайта нет
+  auth_methods: [token]
+  commit_messages:
+    create: 'Новый текст: {{collection}}/{{slug}}'
+    update: 'Правка: {{collection}}/{{slug}}'
+    delete: 'Удаление: {{collection}}/{{slug}}'
+    uploadMedia: 'Картинка: {{path}}'
+    deleteMedia: 'Удаление картинки: {{path}}'
+
+media_folder: public/images/uploads
+public_folder: /images/uploads
+
+site_url: https://ashirovazizz.space
+display_url: https://ashirovazizz.space
+
+collections:
+  - name: posts
+    label: Тексты
+    label_singular: текст
+    folder: src/content/posts
+    create: true
+    # имя файла = адрес поста; адрес задаётся полем slug, а не заголовком
+    slug: '{{fields.slug}}'
+    identifier_field: title
+    sortable_fields: [date, title]
+    summary: '{{title}}'
+    fields:
+      - { name: title, label: Заголовок, widget: string }
+      - name: slug
+        label: Адрес
+        widget: string
+        hint: 'Латиница, цифры, дефис. Пост откроется по адресу ashirovazizz.space/<адрес>/. После публикации не меняйте — сломаются ссылки.'
+        # служебные адреса сайта заняты разделами
+        pattern: ['^(?!(blog|library|concepts|questions|constellations|translations|workshop|search|admin|images|pagefind|feed|texts|new-post|404)$)[a-z0-9]+(-[a-z0-9]+)*$', 'только латиница, цифры и дефис; имена разделов заняты']
+      - { name: date, label: Дата, widget: datetime, default: '{{now}}', output_utc: true }
+      - { name: description, label: Подзаголовок, widget: text, required: false, hint: 'Для превью в соцсетях и RSS.' }
+      - { name: draft, label: Черновик, widget: boolean, default: false, hint: 'Черновик не попадает в списки, RSS и поиск, но открывается по прямой ссылке.' }
+      - { name: from, label: Источник, widget: hidden }
+      - { name: body, label: Текст, widget: markdown }
+
+  - name: translations
+    label: Переводы
+    label_singular: перевод
+    folder: src/content/translations
+    create: true
+    slug: '{{fields.slug}}'
+    identifier_field: title
+    fields:
+      - { name: title, label: Заголовок перевода, widget: string }
+      - name: slug
+        label: Адрес
+        widget: string
+        hint: 'Перевод откроется по адресу /translations/<адрес>/.'
+        pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 'только латиница, цифры и дефис']
+      - label: Оригинал
+        name: original
+        widget: object
+        fields:
+          - { name: title, label: Название, widget: string }
+          - { name: authors, label: Авторы, widget: list, field: { name: author, label: Автор, widget: string } }
+          - { name: year, label: Год, widget: number, value_type: int }
+          - { name: venue, label: Где опубликован, widget: string, required: false }
+          - { name: url, label: Ссылка на оригинал, widget: string }
+      - { name: translator, label: Переводчик, widget: string, default: 'азиз аширов' }
+      - { name: date, label: Дата перевода, widget: datetime, required: false, output_utc: true }
+      - label: Права
+        name: rights
+        widget: object
+        hint: 'Без основания (лицензия или разрешение) перевод показывается с пометкой [права].'
+        fields:
+          - name: status
+            label: Статус
+            widget: select
+            default: unclear
+            options:
+              - { label: 'общественное достояние', value: public-domain }
+              - { label: 'открытая лицензия (без ND)', value: open-license }
+              - { label: 'есть разрешение', value: permission }
+              - { label: 'запросил разрешение', value: pending }
+              - { label: 'неясно', value: unclear }
+          - { name: basis, label: Основание, widget: string, required: false, hint: 'Лицензия или ссылка на письмо-разрешение.' }
+      - { name: oldUrl, label: Старый адрес, widget: hidden }
+      - { name: body, label: Текст, widget: markdown }
+
+  - name: pages
+    label: Страницы
+    files:
+      - name: home
+        label: Главная
+        file: src/content/pages/home.md
+        fields:
+          - { name: title, label: Заголовок, widget: string }
+          - { name: body, label: Текст, widget: markdown }

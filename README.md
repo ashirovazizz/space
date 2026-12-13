@@ -32,7 +32,11 @@ npm run dev        # http://localhost:4321
 npm run build      # сайт в dist/, с поисковым индексом
 ```
 
-Новый пост — файл `src/content/posts/<номер>.md` с полями `title`, `date`, `slug`.
+Новый пост — файл `src/content/posts/<адрес>.md` с полями `title`, `date`, `slug`, или через редактор.
+
+## Редактор
+
+`/admin/` — Sveltia CMS (`public/admin/config.yml`, версия закреплена в `package.json`, файлы копируются в `dist/admin/cms` при сборке). Вход — fine-grained токеном GitHub с доступом только к этому репозиторию (Contents: Read and write); токен хранится в браузере. Каждое сохранение — коммит в `main`, сервер пересобирает сайт в течение пары минут. Сейчас в редакторе: тексты, переводы, главная.
 
 ## Развёртывание
 

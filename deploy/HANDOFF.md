@@ -62,7 +62,7 @@ sudo tee /etc/systemd/system/space-deploy.timer >/dev/null <<'UNIT'
 Description=Check ashirovazizz.space repo every 10 minutes
 [Timer]
 OnBootSec=2min
-OnUnitActiveSec=10min
+OnUnitActiveSec=2min
 [Install]
 WantedBy=timers.target
 UNIT

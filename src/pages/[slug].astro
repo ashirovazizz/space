@@ -11,7 +11,7 @@ export async function getStaticPaths() {
 const { p } = Astro.props;
 const { Content } = await render(p);
 ---
-<Base title={p.data.title} description={p.data.description} search>
+<Base title={p.data.title} description={p.data.description} search={!p.data.draft}>
   <article>
     <h1>{p.data.title}</h1>
     <p class="meta"><time datetime={p.data.date.toISOString()}>{fmtDate(p.data.date)}</time></p>
