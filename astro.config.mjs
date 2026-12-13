@@ -13,5 +13,7 @@ export default defineConfig({
   redirects: {
     "/texts/": "/translations/",
     "/new-post/": "/translations/situated-software/",
+    // раздел «мастерская» стал «инструментами»
+    "/workshop/": "/tools/",
   },
 });

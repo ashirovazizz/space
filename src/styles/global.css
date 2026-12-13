@@ -33,6 +33,9 @@ td, th { border-bottom: 1px solid var(--line); padding: 6px 10px 6px 0; text-ali
 .site-nav { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 15px; }
 .site-nav a { color: var(--muted); text-decoration: none; }
 .site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--ink); text-decoration: underline; }
+.sub-nav { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; margin-top: 8px; }
+.sub-nav a { color: var(--muted); text-decoration: none; border-bottom: 1px solid transparent; }
+.sub-nav a:hover, .sub-nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
 .site-foot { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--line); font: 14px/1.6 var(--sans); color: var(--muted); }
 
 .meta { font: 14px/1.5 var(--sans); color: var(--muted); }

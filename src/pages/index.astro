@@ -7,21 +7,11 @@ import { fmtDate } from "../lib";
 const home = await getEntry("pages", "home");
 const { Content } = await render(home!);
 const posts = (await getCollection("posts", (p) => !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date);
-const n = {
-  library: (await getCollection("library")).length,
-  concepts: (await getCollection("concepts")).length,
-  questions: (await getCollection("questions")).length,
-  constellations: (await getCollection("constellations")).length,
-  translations: (await getCollection("translations")).length,
-};
+const nLib = (await getCollection("library")).length;
 const SECTIONS = [
-  ["/blog/", "тексты", "статьи и заметки", posts.length],
-  ["/library/", "библиотека", "открытые тексты и проекты: можно читать бесплатно и законно", n.library],
-  ["/concepts/", "понятия", "словарь концептов: кто ввёл, кто развивает, кто спорит", n.concepts],
-  ["/questions/", "вопросы", "исследовательские вопросы и маршруты чтения по ним", n.questions],
-  ["/constellations/", "созвездия", "подборки, где важны порядок и соседство", n.constellations],
-  ["/translations/", "переводы", "переводы текстов, на которые есть права", n.translations],
-  ["/workshop/", "мастерская", "инструменты и проекты", null],
+  ["/blog/", "тексты", "статьи, заметки и переводы; у каждого текста есть стадия — от ростка до вечнозелёного", posts.length],
+  ["/library/", "библиотека", "открытые тексты и проекты, которые можно читать бесплатно и законно; выпуски, понятия, вопросы", nLib],
+  ["/tools/", "инструменты", "Полка, Радар и мастерские: то, чем собирается этот сайт", null],
 ] as const;
 ---
 <Base>

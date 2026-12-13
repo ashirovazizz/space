@@ -6,6 +6,8 @@
 
 ## Где что лежит
 
+В меню три раздела: **тексты** (посты, переводы, стадии), **библиотека** (полка, выпуски, понятия, вопросы, созвездия) и **инструменты**. Подразделы живут по старым адресам; меню и подменю — в `src/layouts/Base.astro` (`SECTIONS`).
+
 | раздел | адрес | файлы |
 |---|---|---|
 | тексты | `/blog/`, посты в корне: `/1160/` | `src/content/posts/*.md` |
@@ -15,7 +17,8 @@
 | вопросы | `/questions/` | `src/content/questions/*.md` |
 | созвездия | `/constellations/` | `src/content/constellations/*.md` |
 | переводы | `/translations/` | `src/content/translations/*.md` |
-| мастерская | `/workshop/` | `src/pages/workshop/index.astro` |
+| инструменты | `/tools/` (старый `/workshop/` перенаправляет сюда) | `src/pages/tools/index.astro` |
+| прототипы за паролем | `/lab/workshops/` — мастерские текстов | `src/pages/lab/workshops.astro`; данные берутся из коллекций при сборке |
 | главная | `/` | `src/content/pages/home.md` |
 
 Поля каждой коллекции и их проверка — в `src/content.config.ts`: сборка падает, если запись заполнена неправильно или ссылается на несуществующую запись библиотеки.
@@ -49,6 +52,6 @@ npm run build      # сайт в dist/, с поисковым индексом
 
 ## Развёртывание
 
-На сервере: Caddy (`deploy/Caddyfile`) раздаёт `/var/www/space`, сборку и выкладку делает `deploy/deploy.sh`. Подробно — `deploy/HANDOFF.md`.
+На сервере: Caddy (`deploy/Caddyfile`) раздаёт `/var/www/space`, сборку и выкладку делает `deploy/deploy.sh`. Подробно — `deploy/HANDOFF.md`. Пароль на `/lab/` — `deploy/LAB.md`, Радар на `radar.ashirovazizz.space` — `deploy/RADAR.md`.
 
 Перенос со старого сайта на Bear Blog — `tools/import_bear.py` (уже выполнен; картинки лежат в `public/images/bear/`).

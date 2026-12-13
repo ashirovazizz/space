@@ -12,17 +12,19 @@ interface Props {
   article?: { date?: Date; modified?: Date }; // для превью в мессенджерах и для Zotero
 }
 const { title, description, search = false, article } = Astro.props;
-const NAV = [
-  ["/blog/", "тексты"],
-  ["/library/", "библиотека"],
-  ["/concepts/", "понятия"],
-  ["/questions/", "вопросы"],
-  ["/constellations/", "созвездия"],
-  ["/translations/", "переводы"],
-  ["/workshop/", "мастерская"],
-  ["/search/", "поиск"],
-];
+// три раздела; старые адреса подразделов не меняются, они просто живут внутри разделов
+const SECTIONS = {
+  texts: { href: "/blog/", label: "тексты", sub: [["/blog/", "все тексты"], ["/translations/", "переводы"], ["/stages/", "стадии"]] },
+  library: { href: "/library/", label: "библиотека", sub: [["/library/", "полка"], ["/library/issues/", "выпуски"], ["/concepts/", "понятия"], ["/questions/", "вопросы"], ["/constellations/", "созвездия"]] },
+  tools: { href: "/tools/", label: "инструменты", sub: [] },
+} as const;
 const path = Astro.url.pathname;
+const under = (...ps: string[]) => ps.some((p) => path.startsWith(p));
+const section = under("/library/", "/concepts/", "/questions/", "/constellations/") ? "library"
+  : under("/tools/", "/lab/") ? "tools"
+  : under("/blog/", "/translations/", "/stages/") || article ? "texts" : undefined;
+// подменю — только на страницах-списках раздела, в тексте оно лишнее
+const sub = section && SECTIONS[section].sub.some(([h]) => h === path) ? SECTIONS[section].sub : [];
 const full = title ? `${title} — ${SITE_NAME}` : SITE_NAME;
 const canonical = new URL(path, Astro.site).href;
 const ymd = (d: Date) => d.toISOString().slice(0, 10);
@@ -58,8 +60,10 @@ const ymd = (d: Date) => d.toISOString().slice(0, 10);
     <header class="site-head">
       <a class="site-name" href="/">азиз аширов</a>
       <nav class="site-nav" aria-label="Разделы">
-        {NAV.map(([href, label]) => <a href={href} aria-current={path.startsWith(href) ? "page" : undefined}>{label}</a>)}
+        {Object.entries(SECTIONS).map(([k, s]) => <a href={s.href} aria-current={k === section ? "page" : undefined}>{s.label}</a>)}
+        <a href="/search/" aria-current={path === "/search/" ? "page" : undefined}>поиск</a>
       </nav>
+      {sub.length > 0 && <nav class="sub-nav" aria-label="Подразделы">{sub.map(([h, l]) => <a href={h} aria-current={h === path ? "page" : undefined}>{l}</a>)}</nav>}
     </header>
     <main data-pagefind-body={search ? "" : undefined}>
       <slot />
