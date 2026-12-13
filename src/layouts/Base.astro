@@ -8,9 +8,10 @@ interface Props {
   title?: string;
   description?: string;
   search?: boolean;
+  noindex?: boolean;
   article?: { date?: Date; modified?: Date }; // для превью в мессенджерах и для Zotero
 }
-const { title, description, search = false, article } = Astro.props;
+const { title, description, search = false, article, noindex = false } = Astro.props;
 // три раздела; старые адреса подразделов не меняются, они просто живут внутри разделов
 const SECTIONS = {
   texts: { href: "/blog/", label: "тексты", sub: [["/blog/", "все тексты"], ["/translations/", "переводы"], ["/stages/", "стадии"]] },
@@ -35,6 +36,7 @@ const ymd = (d: Date) => d.toISOString().slice(0, 10);
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{full}</title>
   {description && <meta name="description" content={description}>}
+  {noindex && <meta name="robots" content="noindex,nofollow">}
   <link rel="canonical" href={canonical}>
   <meta property="og:site_name" content={SITE_NAME}>
   <meta property="og:locale" content="ru_RU">

@@ -38,7 +38,7 @@ collections:
         widget: string
         hint: 'Латиница, цифры, дефис. Пост откроется по адресу ashirovazizz.space/<адрес>/. После публикации не меняйте — сломаются ссылки.'
         # служебные адреса сайта заняты разделами
-        pattern: ['^(?!(blog|library|concepts|questions|constellations|translations|workshop|stages|tools|lab|search|admin|robots|images|pagefind|feed|texts|new-post|404)$)[a-z0-9]+(-[a-z0-9]+)*$', 'только латиница, цифры и дефис; имена разделов заняты']
+        pattern: ['^(?!(blog|library|concepts|questions|constellations|translations|workshop|stages|tools|lab|write|search|admin|robots|images|pagefind|feed|texts|new-post|404)$)[a-z0-9]+(-[a-z0-9]+)*$', 'только латиница, цифры и дефис; имена разделов заняты']
       - { name: date, label: Дата, widget: datetime, default: '{{now}}', output_utc: true }
       - { name: description, label: Подзаголовок, widget: text, required: false, hint: 'Для превью в соцсетях и RSS.' }
       - { name: stage, label: Стадия, widget: select, options: [росток, побег, вечнозелёное], default: вечнозелёное, hint: 'Росток — мысль или заметка, побег — черновик в работе, вечнозелёное — зрелый текст. Стадия видна читателю; смена стадии попадает в историю текста.' }

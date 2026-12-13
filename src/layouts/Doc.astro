@@ -40,6 +40,7 @@ const minDepth = Math.min(...toc.map((h) => h.depth));
         {date && <time datetime={date.toISOString()}>{fmtDate(date)}</time>}
         {body && <span> · ≈ {readingMinutes(body)} мин</span>}
         {stage && <> · <Stage stage={stage} file={filePath} /></>}
+        {filePath?.startsWith("src/content/posts/") && <a class="edit-link" hidden href={`/write/?file=${encodeURIComponent(filePath)}`}> · править</a>}
         {modified && <span> · изменено {fmtDate(modified)} · <a href={`${REPO}/commits/main/${filePath}`}>история правок</a></span>}
       </p>
     </header>
@@ -69,6 +70,8 @@ const minDepth = Math.min(...toc.map((h) => h.depth));
     )}
   </article>
   <script>
+    // «править» видно только там, где уже вошли в редактор
+    try { if (localStorage.getItem("gh-token")) document.querySelectorAll<HTMLElement>(".edit-link").forEach((a) => (a.hidden = false)); } catch {}
     // дата обращения — сегодняшняя, у читателя
     const d = new Date();
     const today = `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`;

@@ -1,0 +1,328 @@
+---
+// Редактор текстов прямо на сайте. Сохраняет в GitHub (ashirovazizz/space) ключом из браузера;
+// сервер подхватывает коммит таймером и пересобирает сайт.
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import { fmtDate } from "../lib";
+
+const posts = (await getCollection("posts")).sort((a, b) => +b.data.date - +a.data.date);
+---
+<Base title="редактор" noindex>
+  <section id="login" hidden>
+    <h1>редактор</h1>
+    <p>Чтобы писать отсюда, вставьте ключ GitHub с правом записи в репозиторий сайта. Ключ хранится только в этом браузере.</p>
+    <form id="login-form" class="w-login">
+      <label for="token">ключ</label>
+      <input id="token" type="password" autocomplete="off" placeholder="github_pat_…" required>
+      <button class="w-btn" type="submit">войти</button>
+    </form>
+    <p class="meta" id="login-msg" role="status"></p>
+    <p class="meta">Как получить ключ: github.com → Settings → Developer settings → Fine-grained tokens → Generate new token. Репозиторий — только <b>ashirovazizz/space</b>, права — Contents: Read and write.</p>
+  </section>
+
+  <section id="pick" hidden>
+    <h1>редактор</h1>
+    <p><a class="w-btn" href="/write/?new=1">новый текст</a></p>
+    <ul class="list">
+      {posts.map((p) => (
+        <li>
+          <a class="t" data-stage={p.data.stage} href={`/write/?file=${encodeURIComponent(p.filePath!)}`}>{p.data.title}</a>
+          {p.data.draft && <span class="badge">черновик</span>}
+          <div class="meta">{fmtDate(p.data.date)}</div>
+        </li>
+      ))}
+    </ul>
+    <p class="meta"><button class="w-link" type="button" id="logout">выйти из редактора</button></p>
+  </section>
+
+  <form id="ed" hidden>
+    <p class="meta"><a href="/write/">← все тексты</a></p>
+    <label class="sr-only" for="title">Заголовок</label>
+    <textarea id="title" class="w-title" rows="1" placeholder="Заголовок" data-stage="вечнозелёное"></textarea>
+
+    <div class="w-meta">
+      <label>адрес <input id="slug" placeholder="o-chem-tekst" autocomplete="off" spellcheck="false"></label>
+      <label>дата <input id="date" type="date"></label>
+      <fieldset class="w-stage">
+        <legend class="sr-only">Стадия</legend>
+        <label><input type="radio" name="stage" value="росток"> росток</label>
+        <label><input type="radio" name="stage" value="побег"> побег</label>
+        <label><input type="radio" name="stage" value="вечнозелёное"> вечнозелёное</label>
+      </fieldset>
+      <label class="w-check"><input id="draft" type="checkbox"> черновик — не показывать в списках</label>
+      <label class="w-wide">подзаголовок для превью и RSS <input id="desc" autocomplete="off"></label>
+    </div>
+
+    <div class="w-tools" role="toolbar" aria-label="Оформление">
+      <button type="button" data-tab="write" aria-pressed="true">текст</button>
+      <button type="button" data-tab="preview" aria-pressed="false">как будет выглядеть</button>
+      <span class="w-sep"></span>
+      <button type="button" data-md="bold" title="Жирный (Ctrl+B)"><b>Ж</b></button>
+      <button type="button" data-md="italic" title="Курсив (Ctrl+I)"><i>К</i></button>
+      <button type="button" data-md="h2" title="Заголовок">заголовок</button>
+      <button type="button" data-md="quote" title="Цитата">цитата</button>
+      <button type="button" data-md="list" title="Список">список</button>
+      <button type="button" data-md="link" title="Ссылка (Ctrl+K)">ссылка</button>
+      <button type="button" data-md="note" title="Сноска">сноска</button>
+      <button type="button" data-md="image" title="Картинка">картинка</button>
+      <input id="file" type="file" accept="image/*" hidden>
+    </div>
+    <label class="sr-only" for="body">Текст</label>
+    <textarea id="body" class="w-body" placeholder="Пишите здесь. Markdown: **жирный**, _курсив_, ## заголовок, > цитата, [ссылка](https://…)"></textarea>
+    <div id="prev" class="prose w-prev" hidden></div>
+
+    <div class="w-bar">
+      <span id="msg" class="meta" role="status"></span>
+      <a id="open" class="meta" hidden target="_blank">открыть на сайте</a>
+      <button id="save" class="w-btn" type="submit">сохранить</button>
+    </div>
+  </form>
+</Base>
+
+<style>
+  .w-title { width: 100%; border: 0; border-bottom: 2px dotted var(--line); background: transparent; color: var(--blue); font: 800 clamp(1.9rem, 6vw, 2.6rem)/1.15 var(--display); letter-spacing: -.02em; text-shadow: .035em .03em 0 var(--pink); resize: none; overflow: hidden; padding: 4px 0 10px; margin: 8px 0 18px; }
+  .w-title[data-stage="росток"] { font-weight: 250; }
+  .w-title[data-stage="побег"] { font-weight: 500; }
+  .w-title:focus { outline: none; border-bottom-color: var(--pink); }
+  .w-meta { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: end; font-size: 15px; color: var(--muted); margin-bottom: 22px; }
+  .w-meta label { display: flex; flex-direction: column; gap: 4px; }
+  .w-meta input:not([type=radio]):not([type=checkbox]), .w-login input { font: 16px var(--sans); color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+  .w-meta input:focus, .w-login input:focus, .w-body:focus { outline: none; border-color: var(--blue); }
+  .w-meta input:read-only { color: var(--muted); border-style: dashed; }
+  .w-wide { flex-basis: 100%; }
+  .w-wide input { width: 100%; }
+  .w-stage { border: 0; padding: 0; margin: 0; display: flex; gap: 6px; }
+  .w-stage label, .w-check { flex-direction: row !important; align-items: center; cursor: pointer; }
+  .w-stage label { border: 2px solid var(--line); border-radius: 999px; padding: 5px 12px; color: var(--ink); }
+  .w-stage label:has(input:checked) { border-color: var(--blue); background: var(--blue); color: var(--bg); }
+  .w-stage input { position: absolute; opacity: 0; pointer-events: none; }
+  .w-stage label:has(input:focus-visible) { outline: 2px solid var(--pink); outline-offset: 2px; }
+  .w-check { gap: 8px !important; color: var(--ink); }
+  .w-tools { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; background: var(--bg); border-bottom: 3px solid var(--blue); }
+  .w-tools button { font: 500 14px/1 var(--sans); color: var(--ink); background: transparent; border: 2px solid var(--line); border-radius: 999px; padding: 6px 11px; cursor: pointer; }
+  .w-tools button:hover { border-color: var(--pink); }
+  .w-tools button[aria-pressed="true"] { background: var(--pink); border-color: var(--pink); color: #fff; }
+  .w-sep { flex: 1; }
+  .w-body { display: block; width: 100%; min-height: 62vh; margin-top: 14px; font: 18px/1.65 var(--sans); color: var(--ink); background: color-mix(in srgb, var(--bg) 70%, #fff); border: 2px solid var(--line); border-radius: 10px; padding: 16px; resize: vertical; }
+  .w-prev { min-height: 62vh; margin-top: 14px; }
+  .w-bar { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 16px; padding: 12px 0; margin-top: 12px; background: var(--bg); border-top: 3px solid var(--blue); }
+  .w-bar #msg { margin-right: auto; }
+  .w-btn { display: inline-block; font: 700 16px/1 var(--display); letter-spacing: -.01em; color: #fff; background: var(--blue); border: 0; border-radius: 999px; padding: 12px 20px; cursor: pointer; text-decoration: none; }
+  .w-btn:hover { background: var(--pink); color: #fff; }
+  .w-btn:disabled { opacity: .5; cursor: wait; }
+  .w-login { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .w-login input { flex: 1 1 16rem; }
+  .w-link { font: inherit; color: var(--muted); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+</style>
+
+<script>
+  import { marked } from "marked";
+  import yaml from "js-yaml";
+
+  const REPO = "ashirovazizz/space";
+  const API = `https://api.github.com/repos/${REPO}/contents/`;
+  // эти адреса заняты разделами сайта (как в public/admin/config.yml)
+  const RESERVED = /^(blog|library|concepts|questions|constellations|translations|workshop|stages|tools|lab|write|search|admin|robots|images|pagefind|feed|texts|new-post|404)$/;
+  const $ = <T extends HTMLElement = HTMLInputElement>(id: string) => document.getElementById(id) as T;
+  const store = {
+    get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } },
+    set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} },
+    del: (k: string) => { try { localStorage.removeItem(k); } catch {} },
+  };
+
+  const enc = (s: string) => { let bin = ""; for (const b of new TextEncoder().encode(s)) bin += String.fromCharCode(b); return btoa(bin); };
+  const dec = (b64: string) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+
+  let token = store.get("gh-token") ?? "";
+  async function gh(path: string, init: RequestInit = {}) {
+    return fetch(API + path.split("/").map(encodeURIComponent).join("/"), {
+      ...init,
+      headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", ...(init.body ? { "Content-Type": "application/json" } : {}) },
+    });
+  }
+  const put = (path: string, b64: string, message: string, sha?: string) =>
+    gh(path, { method: "PUT", body: JSON.stringify({ message, content: b64, branch: "main", ...(sha ? { sha } : {}) }) });
+
+  // ---- вход ----
+  async function checkToken(t: string) {
+    const r = await fetch(`https://api.github.com/repos/${REPO}`, { headers: { Authorization: `Bearer ${t}`, Accept: "application/vnd.github+json" } });
+    if (r.status === 401) return "GitHub не принял ключ. Проверьте, что он скопирован целиком и не истёк.";
+    if (!r.ok) return `GitHub ответил ошибкой ${r.status}. Попробуйте ещё раз.`;
+    const j = await r.json();
+    return j.permissions?.push ? "" : "У ключа нет права записи. Нужно Contents: Read and write для ashirovazizz/space.";
+  }
+  $("login-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const t = $("token").value.trim();
+    $("login-msg").textContent = "проверяю ключ…";
+    const err = await checkToken(t).catch(() => "Нет связи с GitHub. Проверьте интернет и попробуйте ещё раз.");
+    if (err) { $("login-msg").textContent = err; return; }
+    store.set("gh-token", t); token = t; route();
+  });
+  $("logout").addEventListener("click", () => { store.del("gh-token"); location.reload(); });
+
+  // ---- редактор ----
+  const params = new URLSearchParams(location.search);
+  let file = params.get("file") ?? "";
+  let sha: string | undefined;
+  let extra: Record<string, unknown> = {}; // поля, которых нет в форме (from и т. п.), сохраняются как были
+  let origDate: Date | undefined;
+  let saved = "";
+  const title = $<HTMLTextAreaElement>("title"), body = $<HTMLTextAreaElement>("body");
+  const draftKey = () => `write:${file || "new"}`;
+  const stageEl = () => document.querySelector<HTMLInputElement>('input[name="stage"]:checked');
+  const fitTitle = () => { title.style.height = "auto"; title.style.height = title.scrollHeight + "px"; };
+  const ymd = (d: Date) => d.toISOString().slice(0, 10);
+
+  function form() {
+    return { title: title.value, slug: $("slug").value.trim(), date: $("date").value, stage: stageEl()?.value ?? "вечнозелёное", draft: $("draft").checked, desc: $("desc").value, body: body.value };
+  }
+  function fill(f: ReturnType<typeof form>) {
+    title.value = f.title; $("slug").value = f.slug; $("date").value = f.date; $("draft").checked = f.draft; $("desc").value = f.desc; body.value = f.body;
+    document.querySelectorAll<HTMLInputElement>('input[name="stage"]').forEach((r) => (r.checked = r.value === f.stage));
+    title.dataset.stage = f.stage; fitTitle();
+  }
+  const dirty = () => JSON.stringify(form()) !== saved;
+  function status(text: string) { $("msg").textContent = text; }
+
+  function compose() {
+    const f = form();
+    const date = origDate && ymd(origDate) === f.date ? origDate : new Date(`${f.date}T12:00:00Z`);
+    const fm: Record<string, unknown> = { title: f.title.trim(), date, slug: f.slug, ...(f.desc.trim() ? { description: f.desc.trim() } : {}), stage: f.stage, ...(f.draft ? { draft: true } : {}), ...extra };
+    return `---\n${yaml.dump(fm, { lineWidth: -1 })}---\n\n${f.body.replace(/\s+$/, "")}\n`;
+  }
+
+  async function openFile() {
+    $("ed").hidden = false;
+    if (!file) {
+      fill({ title: "", slug: "", date: ymd(new Date()), stage: "росток", draft: false, desc: "", body: "" });
+    } else {
+      status("загружаю…");
+      const r = await gh(`${file}?ref=main`);
+      if (!r.ok) { status(r.status === 404 ? "Такого файла нет в репозитории." : `GitHub ответил ошибкой ${r.status}.`); return; }
+      const j = await r.json(); sha = j.sha;
+      const raw = dec(j.content);
+      const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
+      const data = (m ? yaml.load(m[1]) : {}) as Record<string, any>;
+      const { title: t = "", date, slug = "", description = "", stage = "вечнозелёное", draft = false, ...rest } = data;
+      extra = rest; origDate = date ? new Date(date) : undefined;
+      fill({ title: t, slug: String(slug), date: origDate ? ymd(origDate) : ymd(new Date()), stage, draft, desc: description, body: (m ? raw.slice(m[0].length) : raw).replace(/^\n+/, "") });
+      $("slug").readOnly = true; $("slug").title = "Адрес опубликованного текста не меняется, чтобы не сломать ссылки";
+      showOpen(String(slug));
+      status("");
+    }
+    saved = JSON.stringify(form());
+    // несохранённое с прошлого раза
+    const local = store.get(draftKey());
+    if (local && local !== saved) {
+      const f = JSON.parse(local);
+      if (confirm("В этом браузере остался несохранённый вариант этого текста. Открыть его?")) fill(f); else store.del(draftKey());
+    }
+  }
+  function showOpen(slug: string) { const a = $<HTMLAnchorElement>("open"); a.href = `/${slug}/`; a.hidden = !slug; }
+
+  let t: number | undefined;
+  $("ed").addEventListener("input", () => {
+    title.dataset.stage = stageEl()?.value; fitTitle();
+    clearTimeout(t); t = window.setTimeout(() => (dirty() ? store.set(draftKey(), JSON.stringify(form())) : store.del(draftKey())), 400);
+    if (dirty()) status("есть несохранённые правки");
+  });
+  addEventListener("beforeunload", (e) => { if (!$("ed").hidden && dirty()) e.preventDefault(); });
+
+  $("ed").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = form();
+    if (!f.title.trim()) { status("Нужен заголовок."); title.focus(); return; }
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(f.slug) || RESERVED.test(f.slug)) { status("Адрес: латиница, цифры и дефис, например o-chem-tekst. Имена разделов заняты."); $("slug").focus(); return; }
+    if (!f.date) { status("Нужна дата."); return; }
+    const btn = $<HTMLButtonElement>("save"); btn.disabled = true; status("сохраняю…");
+    try {
+      const isNew = !file;
+      const path = file || `src/content/posts/${f.slug}.md`;
+      if (isNew && (await gh(`${path}?ref=main`)).ok) { status("Текст с таким адресом уже есть. Придумайте другой адрес."); return; }
+      const r = await put(path, enc(compose()), `${isNew ? "Новый текст" : "Правка"}: ${f.slug}`, sha);
+      if (r.status === 409 || r.status === 422) { status("Текст успели изменить в другом месте. Ваш вариант сохранён в браузере: обновите страницу и откройте его."); return; }
+      if (r.status === 401) { status("Ключ больше не действует. Выйдите и войдите с новым ключом."); return; }
+      if (!r.ok) { status(`GitHub ответил ошибкой ${r.status}. Ваш текст сохранён в браузере, попробуйте ещё раз.`); return; }
+      sha = (await r.json()).content.sha;
+      store.del(draftKey());
+      if (isNew) { file = path; history.replaceState(null, "", `/write/?file=${encodeURIComponent(path)}`); $("slug").readOnly = true; origDate = new Date(`${f.date}T12:00:00Z`); }
+      saved = JSON.stringify(form()); showOpen(f.slug);
+      status(f.draft ? "Сохранено как черновик. По ссылке — через пару минут." : "Сохранено. На сайте — через пару минут.");
+    } catch { status("Нет связи с GitHub. Текст сохранён в браузере, попробуйте ещё раз."); }
+    finally { btn.disabled = false; }
+  });
+
+  // ---- кнопки оформления ----
+  function wrap(before: string, after = before, placeholder = "") {
+    const { selectionStart: s, selectionEnd: e, value } = body;
+    const sel = value.slice(s, e) || placeholder;
+    body.setRangeText(before + sel + after, s, e, "end");
+    body.setSelectionRange(s + before.length, s + before.length + sel.length);
+    body.focus(); body.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  function prefix(p: string) {
+    const { selectionStart: s, selectionEnd: e, value } = body;
+    const start = value.lastIndexOf("\n", s - 1) + 1;
+    const block = value.slice(start, e).split("\n").map((l) => p + l).join("\n");
+    body.setRangeText(block, start, e, "end"); body.focus(); body.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  function footnote() {
+    const used = [...body.value.matchAll(/\[\^(\d+)\]/g)].map((m) => +m[1]);
+    const n = (used.length ? Math.max(...used) : 0) + 1;
+    let pos = body.selectionEnd;
+    const close = body.value.slice(pos).match(/^(\*\*|_)/); // сноска — после закрывающей разметки, а не внутри неё
+    if (close) pos += close[0].length;
+    body.setRangeText(`[^${n}]`, pos, pos, "end");
+    body.value = body.value.replace(/\s*$/, "") + `\n\n[^${n}]: `;
+    body.setSelectionRange(body.value.length, body.value.length); body.focus();
+    body.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  const ACTIONS: Record<string, () => void> = {
+    bold: () => wrap("**", "**", "жирный"), italic: () => wrap("_", "_", "курсив"),
+    h2: () => prefix("## "), quote: () => prefix("> "), list: () => prefix("- "),
+    link: () => { const { selectionStart: s, selectionEnd: e } = body; const sel = body.value.slice(s, e) || "текст ссылки"; body.setRangeText(`[${sel}](https://)`, s, e, "end"); body.setSelectionRange(s + sel.length + 3, s + sel.length + 11); body.focus(); },
+    note: footnote, image: () => $("file").click(),
+  };
+  document.querySelectorAll<HTMLButtonElement>("[data-md]").forEach((b) => b.addEventListener("click", () => ACTIONS[b.dataset.md!]()));
+  body.addEventListener("keydown", (e) => {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    const k = { b: "bold", i: "italic", k: "link" }[e.key.toLowerCase()];
+    if (k) { e.preventDefault(); ACTIONS[k](); }
+  });
+  addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s" && !$("ed").hidden) { e.preventDefault(); $<HTMLFormElement>("ed").requestSubmit(); } });
+
+  // картинки: сразу в репозиторий, в текст — ссылка; в предпросмотре — локальная копия, пока сайт не пересобран
+  const localImg = new Map<string, string>();
+  $("file").addEventListener("change", async () => {
+    const f = $("file").files?.[0]; if (!f) return;
+    const name = `${ymd(new Date())}-${f.name.toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^-+/, "")}`;
+    const path = `public/images/uploads/${name}`, url = `/images/uploads/${name}`;
+    status("загружаю картинку…");
+    const b64 = await new Promise<string>((res) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.readAsDataURL(f); });
+    const r = await put(path, b64, `Картинка: ${name}`).catch(() => null);
+    $("file").value = "";
+    if (!r?.ok) { status(r?.status === 422 ? "Картинка с таким именем уже есть — переименуйте файл." : "Картинку загрузить не вышло, попробуйте ещё раз."); return; }
+    localImg.set(url, URL.createObjectURL(f));
+    wrap(`![`, `](${url})`, "описание картинки");
+    status("Картинка загружена.");
+  });
+
+  // предпросмотр
+  document.querySelectorAll<HTMLButtonElement>("[data-tab]").forEach((b) => b.addEventListener("click", () => {
+    const prev = b.dataset.tab === "preview";
+    document.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    let html = marked.parse(body.value, { async: false }) as string;
+    for (const [u, blob] of localImg) html = html.replaceAll(`src="${u}"`, `src="${blob}"`);
+    $("prev").innerHTML = html;
+    $("prev").hidden = !prev; body.hidden = prev;
+    document.querySelectorAll<HTMLButtonElement>("[data-md]").forEach((x) => (x.disabled = prev));
+  }));
+
+  function route() {
+    $("login").hidden = !!token; $("pick").hidden = true; $("ed").hidden = true;
+    if (!token) return;
+    if (file || params.has("new")) openFile(); else $("pick").hidden = false;
+  }
+  route();
+</script>
