@@ -59,7 +59,7 @@ ExecStart=/home/site/space/deploy/deploy.sh --if-changed
 UNIT
 sudo tee /etc/systemd/system/space-deploy.timer >/dev/null <<'UNIT'
 [Unit]
-Description=Check ashirovazizz.space repo every 10 minutes
+Description=Check ashirovazizz.space repo every 2 minutes
 [Timer]
 OnBootSec=2min
 OnUnitActiveSec=2min
