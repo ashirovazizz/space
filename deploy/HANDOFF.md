@@ -72,10 +72,9 @@ sudo systemctl daemon-reload && sudo systemctl enable --now space-deploy.timer
 
 ## 6. Переключение домена (делает владелец, ты готовишь)
 1. Скопируй `deploy/Caddyfile` в конфигурацию Caddy (блоки `ashirovazizz.space` и `www.ashirovazizz.space`), `caddy validate`, `systemctl reload caddy`. Блок `ashirovazizz.space` подключает `/etc/caddy/lab-auth.caddy`: если этого файла ещё нет, сначала сделай `deploy/LAB.md`. Блок `radar.ashirovazizz.space` копируй, только если сделан `deploy/RADAR.md`.
-2. В `public/admin/config.yml` вернуть `site_url` и `display_url` на `https://ashirovazizz.space` (коммит в main).
-3. Владелец меняет у регистратора A-запись (и `www`) с Bear Blog на IP сервера. Caddy сам получит сертификат, когда DNS обновится.
-4. Повтори проверки из шага 4 уже на `https://ashirovazizz.space/`.
-5. После этого временный блок `new.ashirovazizz.space` можно удалить.
+2. Владелец меняет у регистратора A-запись (и `www`) с Bear Blog на IP сервера. Caddy сам получит сертификат, когда DNS обновится.
+3. Повтори проверки из шага 4 уже на `https://ashirovazizz.space/`.
+4. После этого временный блок `new.ashirovazizz.space` можно удалить.
 
 ## 7. Отчёт владельцу
 Коротко: что установлено, версии, где лежит сайт, работает ли таймер, результаты проверок из шага 4, что осталось сделать владельцу (DNS). Не публикуй в отчёте IP-адреса и другие данные сервера, если владелец не просил.

@@ -121,7 +121,7 @@ const posts = (await getCollection("posts")).sort((a, b) => +b.data.date - +a.da
 
   const REPO = "ashirovazizz/space";
   const API = `https://api.github.com/repos/${REPO}/contents/`;
-  // эти адреса заняты разделами сайта (как в public/admin/config.yml)
+  // эти адреса заняты разделами сайта
   const RESERVED = /^(blog|library|concepts|questions|constellations|translations|workshop|stages|tools|lab|write|search|admin|robots|images|pagefind|feed|texts|new-post|404)$/;
   const $ = <T extends HTMLElement = HTMLInputElement>(id: string) => document.getElementById(id) as T;
   const store = {

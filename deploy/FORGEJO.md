@@ -1,6 +1,6 @@
 # Forgejo на git.ashirovazizz.space — задание для агента на сервере
 
-Цель: свой git-хостинг на этом же VPS. Репозитории сайта и «Полки» переезжают туда с GitHub, сайт собирается из Forgejo, редактор `/admin/` потом переключится на него.
+Цель: свой git-хостинг на этом же VPS. Репозитории сайта и «Полки» переезжают туда с GitHub, сайт собирается из Forgejo, редактор `/write/` потом переключится на него.
 
 Правила:
 - DNS не трогаешь, это делает владелец.
@@ -86,7 +86,7 @@ INTERNAL_TOKEN = $IT
 [oauth2]
 JWT_SECRET = $JW
 
-; редактор сайта (/admin/) ходит в API Forgejo из браузера с домена сайта
+; редактор сайта (/write/) ходит в API Forgejo из браузера с домена сайта
 [cors]
 ENABLED = true
 ALLOW_DOMAIN = https://ashirovazizz.space,https://new.ashirovazizz.space
