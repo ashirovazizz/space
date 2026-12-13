@@ -1,0 +1,19 @@
+# Caddy сам выпускает и продлевает HTTPS-сертификаты.
+ashirovazizz.space {
+	root * /var/www/space
+	encode zstd gzip
+
+	# старый адрес RSS на Bear Blog (/feed/ и /feed/?type=rss)
+	@feed path /feed /feed/
+	rewrite @feed /feed.xml
+
+	file_server
+	handle_errors {
+		rewrite * /404.html
+		file_server
+	}
+}
+
+www.ashirovazizz.space {
+	redir https://ashirovazizz.space{uri} permanent
+}

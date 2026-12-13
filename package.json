@@ -1,0 +1,16 @@
+{
+  "name": "space",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.12",
+    "astro": "^5.16.0",
+    "js-yaml": "^4.1.0",
+    "pagefind": "^1.4.0"
+  }
+}

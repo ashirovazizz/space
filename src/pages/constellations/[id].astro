@@ -1,0 +1,27 @@
+---
+import { getCollection, getEntry, render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import { byline } from "../../lib";
+
+export async function getStaticPaths() {
+  return (await getCollection("constellations")).map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+const { s } = Astro.props;
+const { Content } = await render(s);
+const items = await Promise.all(s.data.items.map(async (it) => ({ e: (await getEntry(it.entry))!, note: it.note })));
+---
+<Base title={s.data.title} search>
+  <article>
+    <h1>{s.data.title} {s.data.draft && <span class="badge">черновик</span>}</h1>
+    <Content />
+    <ol class="steps">
+      {items.map(({ e, note }) => (
+        <li>
+          <a class="t" href={e.data.url}>{e.data.title}</a>
+          <div class="meta">{byline(e.data)}</div>
+          {note && <p class="n">{note}</p>}
+        </li>
+      ))}
+    </ol>
+  </article>
+</Base>

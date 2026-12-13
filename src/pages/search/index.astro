@@ -1,0 +1,15 @@
+---
+import Base from "../../layouts/Base.astro";
+---
+<Base title="поиск">
+  <h1>поиск</h1>
+  <link href="/pagefind/pagefind-ui.css" rel="stylesheet">
+  <div id="search"></div>
+  <script is:inline src="/pagefind/pagefind-ui.js"></script>
+  <script is:inline>
+    addEventListener("DOMContentLoaded", () => new PagefindUI({ element: "#search", showSubResults: true, translations: { placeholder: "Поиск по текстам, библиотеке и понятиям", zero_results: "Ничего не нашлось по запросу [SEARCH_TERM]" } }));
+  </script>
+  <style is:global>
+    #search { --pagefind-ui-primary: var(--accent); --pagefind-ui-text: var(--ink); --pagefind-ui-background: var(--bg); --pagefind-ui-border: var(--line); --pagefind-ui-tag: var(--soft); --pagefind-ui-font: var(--sans); }
+  </style>
+</Base>

@@ -1,0 +1,51 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import { ACCESS, byline } from "../../lib";
+
+const items = (await getCollection("library")).sort((a, b) => String(a.data.year ?? "").localeCompare(String(b.data.year ?? "")));
+const fields = [...new Set(items.flatMap((e) => e.data.fields))];
+---
+<Base search title="библиотека" description="Открытые тексты и проекты, которые можно читать бесплатно и законно.">
+  <h1>библиотека</h1>
+  <p class="lead">Тексты и проекты, которые можно читать бесплатно и законно: общественное достояние, открытые лицензии, бесплатный доступ у издателя или у самого автора. {items.length} записей. Данные открыты: <a href="https://github.com/ashirovazizz/polka">github.com/ashirovazizz/polka</a>.</p>
+
+  <div class="filters" role="group" aria-label="Область">
+    <button class="chip" type="button" data-f="" aria-pressed="true">все</button>
+    {fields.map((f) => <button class="chip" type="button" data-f={f} aria-pressed="false">{f}</button>)}
+  </div>
+  <div class="filters" role="group" aria-label="Тип">
+    <button class="chip" type="button" data-k="" aria-pressed="true">тексты и проекты</button>
+    <button class="chip" type="button" data-k="текст" aria-pressed="false">только тексты</button>
+    <button class="chip" type="button" data-k="проект" aria-pressed="false">только проекты</button>
+  </div>
+
+  <ul class="list" id="lib">
+    {items.map((e) => (
+      <li id={e.id} data-fields={e.data.fields.join("|")} data-kind={e.data.kind}>
+        <a class="t" href={e.data.url}>{e.data.title}</a> {e.data.kind === "проект" && <span class="badge">проект</span>}
+        <div class="meta">{byline(e.data)}</div>
+        <p class="n">{e.data.note}</p>
+      </li>
+    ))}
+  </ul>
+  <p class="meta" id="none" hidden>В этой области пока пусто.</p>
+
+  <script>
+    const state = { f: "", k: "" };
+    const apply = () => {
+      let shown = 0;
+      document.querySelectorAll<HTMLElement>("#lib > li").forEach((li) => {
+        const ok = (!state.f || li.dataset.fields!.split("|").includes(state.f)) && (!state.k || li.dataset.kind === state.k);
+        li.hidden = !ok; shown += Number(ok);
+      });
+      document.getElementById("none")!.hidden = shown > 0;
+    };
+    document.querySelectorAll<HTMLButtonElement>(".chip").forEach((b) => b.addEventListener("click", () => {
+      const key = "f" in b.dataset ? "f" : "k";
+      state[key] = b.dataset[key]!;
+      b.parentElement!.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", String(c === b)));
+      apply();
+    }));
+  </script>
+</Base>

@@ -1,0 +1,12 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+const items = await getCollection("questions");
+---
+<Base title="вопросы">
+  <h1>вопросы</h1>
+  <p class="lead">Исследовательские вопросы и маршруты чтения по ним: с чего начать, что читать дальше, какие понятия пригодятся.</p>
+  <ul class="list">
+    {items.map((q) => <li><a class="t" href={`/questions/${q.id}/`}>{q.data.title}</a> {q.data.draft && <span class="badge">черновик</span>}</li>)}
+  </ul>
+</Base>

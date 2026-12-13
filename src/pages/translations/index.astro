@@ -1,0 +1,17 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+const items = await getCollection("translations");
+---
+<Base title="переводы">
+  <h1>переводы</h1>
+  <p class="lead">Переводы текстов, которые находятся в общественном достоянии, под открытой лицензией или переведены с разрешения автора.</p>
+  <ul class="list">
+    {items.map((t) => (
+      <li>
+        <a class="t" href={`/translations/${t.id}/`}>{t.data.title}</a>
+        <div class="meta">{t.data.original.authors.join(", ")} · {t.data.original.year} · оригинал: «{t.data.original.title}»</div>
+      </li>
+    ))}
+  </ul>
+</Base>

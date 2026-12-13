@@ -1,0 +1,46 @@
+---
+import "../styles/global.css";
+
+interface Props { title?: string; description?: string; search?: boolean }
+const { title, description, search = false } = Astro.props;
+const NAV = [
+  ["/blog/", "тексты"],
+  ["/library/", "библиотека"],
+  ["/concepts/", "понятия"],
+  ["/questions/", "вопросы"],
+  ["/constellations/", "созвездия"],
+  ["/translations/", "переводы"],
+  ["/workshop/", "мастерская"],
+  ["/search/", "поиск"],
+];
+const path = Astro.url.pathname;
+const full = title ? `${title} — азиз аширов` : "азиз аширов";
+---
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{full}</title>
+  {description && <meta name="description" content={description}>}
+  <link rel="alternate" type="application/rss+xml" title="азиз аширов" href="/feed.xml">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <div class="wrap">
+    <header class="site-head">
+      <a class="site-name" href="/">азиз аширов</a>
+      <nav class="site-nav" aria-label="Разделы">
+        {NAV.map(([href, label]) => <a href={href} aria-current={path.startsWith(href) ? "page" : undefined}>{label}</a>)}
+      </nav>
+    </header>
+    <main data-pagefind-body={search ? "" : undefined}>
+      <slot />
+    </main>
+    <footer class="site-foot">
+      <a href="https://t.me/digilitant">телеграм-канал</a> · <a href="/feed.xml">rss</a> ·
+      <a href="https://github.com/ashirovazizz/polka">открытая полка</a>
+    </footer>
+  </div>
+</body>
+</html>

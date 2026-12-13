@@ -1,0 +1,17 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+const items = (await getCollection("concepts")).sort((a, b) => a.data.title.localeCompare(b.data.title, "ru"));
+---
+<Base title="понятия">
+  <h1>понятия</h1>
+  <p class="lead">Словарь концептов, которые переживают свои тексты: кто ввёл, где, кто развивает и кто спорит.</p>
+  <ul class="list">
+    {items.map((c) => (
+      <li>
+        <a class="t" href={`/concepts/${c.id}/`}>{c.data.title}</a> {c.data.draft && <span class="badge">черновик</span>}
+        {c.data.coined && <div class="meta">{c.data.original ? `${c.data.original} · ` : ""}{c.data.coined.by}, «{c.data.coined.work}», {c.data.coined.year}</div>}
+      </li>
+    ))}
+  </ul>
+</Base>
