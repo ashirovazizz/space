@@ -1,4 +1,5 @@
 ---
+slug: kapitalisticheskiy-realizm
 title: капиталистический реализм
 original: capitalist realism
 coined: { by: "Марк Фишер", work: "Capitalist Realism: Is There No Alternative?", year: 2009 }

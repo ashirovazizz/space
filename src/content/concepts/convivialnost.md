@@ -1,4 +1,5 @@
 ---
+slug: convivialnost
 title: конвивиальность
 original: conviviality
 coined: { by: "Иван Иллич", work: "Tools for Conviviality", year: 1973 }

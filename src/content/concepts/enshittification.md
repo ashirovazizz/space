@@ -1,4 +1,5 @@
 ---
+slug: enshittification
 title: enshittification
 original: enshittification
 coined: { by: "Кори Доктороу", work: "Tiktok's enshittification", year: 2023 }

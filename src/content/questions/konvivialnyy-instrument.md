@@ -1,4 +1,5 @@
 ---
+slug: konvivialnyy-instrument
 title: каким может быть конвивиальный инструмент в эпоху платформ и ИИ?
 stage: росток
 concepts: [convivialnost, radikalnaya-monopoliya, enshittification]

@@ -16,8 +16,9 @@ backend:
 media_folder: public/images/uploads
 public_folder: /images/uploads
 
-site_url: https://ashirovazizz.space
-display_url: https://ashirovazizz.space
+# пока домен на Bear, ссылки «открыть на сайте» ведут на тестовый адрес; после переезда — ashirovazizz.space
+site_url: https://new.ashirovazizz.space
+display_url: https://new.ashirovazizz.space
 
 collections:
   - name: posts
@@ -37,7 +38,7 @@ collections:
         widget: string
         hint: 'Латиница, цифры, дефис. Пост откроется по адресу ashirovazizz.space/<адрес>/. После публикации не меняйте — сломаются ссылки.'
         # служебные адреса сайта заняты разделами
-        pattern: ['^(?!(blog|library|concepts|questions|constellations|translations|workshop|search|admin|images|pagefind|feed|texts|new-post|404)$)[a-z0-9]+(-[a-z0-9]+)*$', 'только латиница, цифры и дефис; имена разделов заняты']
+        pattern: ['^(?!(blog|library|concepts|questions|constellations|translations|workshop|stages|tools|lab|search|admin|robots|images|pagefind|feed|texts|new-post|404)$)[a-z0-9]+(-[a-z0-9]+)*$', 'только латиница, цифры и дефис; имена разделов заняты']
       - { name: date, label: Дата, widget: datetime, default: '{{now}}', output_utc: true }
       - { name: description, label: Подзаголовок, widget: text, required: false, hint: 'Для превью в соцсетях и RSS.' }
       - { name: stage, label: Стадия, widget: select, options: [росток, побег, вечнозелёное], default: вечнозелёное, hint: 'Росток — мысль или заметка, побег — черновик в работе, вечнозелёное — зрелый текст. Стадия видна читателю; смена стадии попадает в историю текста.' }
@@ -103,6 +104,54 @@ collections:
               - { label: 'неясно', value: unclear }
           - { name: basis, label: Основание, widget: string, required: false, hint: 'Лицензия или ссылка на письмо-разрешение.' }
       - { name: oldUrl, label: Старый адрес, widget: hidden }
+      - { name: body, label: Текст, widget: markdown }
+
+  - name: concepts
+    label: Понятия
+    label_singular: понятие
+    folder: src/content/concepts
+    create: true
+    slug: '{{fields.slug}}'
+    identifier_field: title
+    sortable_fields: [title]
+    fields:
+      - { name: title, label: Понятие, widget: string }
+      - name: slug
+        label: Адрес
+        widget: string
+        hint: 'Латиница, цифры, дефис. Откроется по адресу /concepts/<адрес>/. После публикации не меняйте.'
+        pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 'только латиница, цифры и дефис']
+      - { name: stage, label: Стадия, widget: select, options: [росток, побег, вечнозелёное], default: росток }
+      - { name: original, label: В оригинале, widget: string, required: false }
+      - label: Кто ввёл
+        name: coined
+        widget: object
+        required: false
+        fields:
+          - { name: by, label: Автор, widget: string }
+          - { name: work, label: Работа, widget: string }
+          - { name: year, label: Год, widget: number, value_type: int }
+      - { name: related, label: Читать в библиотеке, widget: list, required: false, hint: 'id записей из Полки (polka/data/polka.yml), например acervus-illich. Саму Полку редактируют в её репозитории.' }
+      - { name: body, label: Текст, widget: markdown }
+
+  - name: questions
+    label: Вопросы
+    label_singular: вопрос
+    folder: src/content/questions
+    create: true
+    slug: '{{fields.slug}}'
+    identifier_field: title
+    sortable_fields: [title]
+    fields:
+      - { name: title, label: Вопрос, widget: string }
+      - name: slug
+        label: Адрес
+        widget: string
+        hint: 'Латиница, цифры, дефис. Откроется по адресу /questions/<адрес>/. После публикации не меняйте.'
+        pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 'только латиница, цифры и дефис']
+      - { name: stage, label: Стадия, widget: select, options: [росток, побег, вечнозелёное], default: росток }
+      - { name: concepts, label: Понятия, widget: relation, collection: concepts, value_field: '{{slug}}', search_fields: [title], display_fields: [title], multiple: true, required: false }
+      - { name: reading, label: Маршрут чтения, widget: list, required: false, hint: 'id записей из Полки (polka/data/polka.yml), например acervus-illich. Саму Полку редактируют в её репозитории.' }
       - { name: body, label: Текст, widget: markdown }
 
   - name: pages

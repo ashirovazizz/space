@@ -1,4 +1,5 @@
 ---
+slug: radikalnaya-monopoliya
 title: радикальная монополия
 original: radical monopoly
 coined: { by: "Иван Иллич", work: "Tools for Conviviality", year: 1973 }
