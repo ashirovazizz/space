@@ -1,5 +1,6 @@
 ---
 import { getCollection, getEntry, render } from "astro:content";
+import Stage from "../components/Stage.astro";
 import Base from "../layouts/Base.astro";
 import { fmtDate } from "../lib";
 
@@ -36,7 +37,7 @@ const SECTIONS = [
   <h2>новые тексты</h2>
   <ul class="list">
     {posts.slice(0, 5).map((p) => (
-      <li><a class="t" href={`/${p.data.slug}/`}>{p.data.title}</a><div class="meta">{fmtDate(p.data.date)}</div></li>
+      <li><a class="t" href={`/${p.data.slug}/`}>{p.data.title}</a> <Stage stage={p.data.stage} list /><div class="meta">{fmtDate(p.data.date)}</div></li>
     ))}
   </ul>
 </Base>

@@ -11,6 +11,6 @@ const { p } = Astro.props;
 const { Content, headings } = await render(p);
 ---
 <Doc title={p.data.title} description={p.data.description} date={p.data.date} body={p.body} filePath={p.filePath}
-     headings={headings} citeKey={`ashirov${p.data.date.getUTCFullYear()}-${p.data.slug}`} search={!p.data.draft}>
+     headings={headings} citeKey={`ashirov${p.data.date.getUTCFullYear()}-${p.data.slug}`} search={!p.data.draft} stage={p.data.stage}>
   <Content />
 </Doc>

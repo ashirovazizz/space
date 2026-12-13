@@ -40,6 +40,7 @@ collections:
         pattern: ['^(?!(blog|library|concepts|questions|constellations|translations|workshop|search|admin|images|pagefind|feed|texts|new-post|404)$)[a-z0-9]+(-[a-z0-9]+)*$', 'только латиница, цифры и дефис; имена разделов заняты']
       - { name: date, label: Дата, widget: datetime, default: '{{now}}', output_utc: true }
       - { name: description, label: Подзаголовок, widget: text, required: false, hint: 'Для превью в соцсетях и RSS.' }
+      - { name: stage, label: Стадия, widget: select, options: [росток, побег, вечнозелёное], default: вечнозелёное, hint: 'Росток — мысль или заметка, побег — черновик в работе, вечнозелёное — зрелый текст. Стадия видна читателю; смена стадии попадает в историю текста.' }
       - { name: draft, label: Черновик, widget: boolean, default: false, hint: 'Черновик не попадает в списки, RSS и поиск, но открывается по прямой ссылке.' }
       - { name: from, label: Источник, widget: hidden }
       - { name: body, label: Текст, widget: markdown }

@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import Stage from "../../components/Stage.astro";
 import Base from "../../layouts/Base.astro";
 const items = (await getCollection("concepts")).sort((a, b) => a.data.title.localeCompare(b.data.title, "ru"));
 ---
@@ -9,7 +10,7 @@ const items = (await getCollection("concepts")).sort((a, b) => a.data.title.loca
   <ul class="list">
     {items.map((c) => (
       <li>
-        <a class="t" href={`/concepts/${c.id}/`}>{c.data.title}</a> {c.data.draft && <span class="badge">черновик</span>}
+        <a class="t" href={`/concepts/${c.id}/`}>{c.data.title}</a> <Stage stage={c.data.stage} list />
         {c.data.coined && <div class="meta">{c.data.original ? `${c.data.original} · ` : ""}{c.data.coined.by}, «{c.data.coined.work}», {c.data.coined.year}</div>}
       </li>
     ))}

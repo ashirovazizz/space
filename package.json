@@ -6,7 +6,7 @@
     "dev": "astro dev",
     "build": "astro build && rm -rf dist/admin/cms && cp -r node_modules/@sveltia/cms/dist dist/admin/cms && pagefind --site dist",
     "preview": "astro preview",
-    "test": "node src/rehype-reading.test.mjs"
+    "test": "node src/rehype-reading.test.mjs && node src/stages.test.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.12",

@@ -1,5 +1,6 @@
 ---
 import { getCollection, getEntries, render } from "astro:content";
+import Stage from "../../components/Stage.astro";
 import Base from "../../layouts/Base.astro";
 import { byline } from "../../lib";
 
@@ -13,7 +14,8 @@ const questions = (await getCollection("questions")).filter((q) => q.data.concep
 ---
 <Base title={c.data.title} search>
   <article>
-    <h1>{c.data.title} {c.data.draft && <span class="badge">черновик</span>}</h1>
+    <h1>{c.data.title}</h1>
+    <p class="meta"><Stage stage={c.data.stage} file={c.filePath} /></p>
     {c.data.coined && <p class="meta">{c.data.original ? `${c.data.original} · ` : ""}ввёл: {c.data.coined.by}, «{c.data.coined.work}», {c.data.coined.year}</p>}
     <Content />
     {related.length > 0 && <>

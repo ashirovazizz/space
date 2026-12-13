@@ -1,0 +1,16 @@
+---
+// Метка стадии. В списках зрелое не помечаем: метка значит «ещё растёт».
+// С file показывает путь по git: «росток → побег с 12 декабря 2026».
+import { fmtDate, stageHistory } from "../lib";
+interface Props { stage: string; file?: string; list?: boolean }
+const { stage, file, list } = Astro.props;
+const hist = stageHistory(file);
+const grew = hist.length > 1 && hist.at(-1)!.stage === stage ? hist : [];
+---
+{!(list && stage === "вечнозелёное") && (
+  <span class="stage-line">
+    {grew.slice(0, -1).map((h) => <span>{h.stage} → </span>)}
+    <a class="badge stage" data-stage={stage} href={`/stages/#${stage}`} title="что значат стадии">{stage}</a>
+    {grew.length > 0 && <span> с {fmtDate(grew.at(-1)!.date)}</span>}
+  </span>
+)}

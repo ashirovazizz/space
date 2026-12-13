@@ -3,6 +3,7 @@
 // Заголовок, сведения, оглавление, текст со сносками на полях, блок «как цитировать».
 import type { MarkdownHeading } from "astro";
 import Base from "./Base.astro";
+import Stage from "../components/Stage.astro";
 import { fmtDate, readingMinutes, gitDates, gostCite, bibtex, REPO } from "../lib";
 
 interface Props {
@@ -14,8 +15,9 @@ interface Props {
   headings?: MarkdownHeading[];
   citeKey?: string;       // ключ BibTeX; без него блока «как цитировать» нет
   search?: boolean;
+  stage?: string;         // стадия текста; у переводов и выпусков нет
 }
-const { title, description, date, body, filePath, headings = [], citeKey, search = true } = Astro.props;
+const { title, description, date, body, filePath, headings = [], citeKey, search = true, stage } = Astro.props;
 const url = new URL(Astro.url.pathname, Astro.site).href;
 
 // импорт из Bear — один коммит; «изменено» показываем, только если правок было больше
@@ -37,6 +39,7 @@ const minDepth = Math.min(...toc.map((h) => h.depth));
         <slot name="meta" />
         {date && <time datetime={date.toISOString()}>{fmtDate(date)}</time>}
         {body && <span> · ≈ {readingMinutes(body)} мин</span>}
+        {stage && <> · <Stage stage={stage} file={filePath} /></>}
         {modified && <span> · изменено {fmtDate(modified)} · <a href={`${REPO}/commits/main/${filePath}`}>история правок</a></span>}
       </p>
     </header>

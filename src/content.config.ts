@@ -1,5 +1,9 @@
 import { defineCollection, reference, z } from "astro:content";
 import { file, glob } from "astro/loaders";
+import { STAGES } from "./stages.mjs";
+
+// Стадия: росток — мысль, заметка; побег — черновик в работе; вечнозелёное — зрелый текст.
+const stage = z.enum(STAGES as [string, ...string[]]);
 
 // Тексты: собственные статьи (перенесены из Bear, адреса /1160/ сохранены).
 const posts = defineCollection({
@@ -10,7 +14,8 @@ const posts = defineCollection({
     slug: z.string(),
     description: z.string().optional(),
     from: z.string().optional(),
-    draft: z.boolean().default(false),
+    stage: stage.default("вечнозелёное"),
+    draft: z.boolean().default(false), // черновик скрыт из списков; стадия — про зрелость опубликованного
   }),
 });
 
@@ -62,7 +67,7 @@ const concepts = defineCollection({
     original: z.string().optional(),
     coined: z.object({ by: z.string(), work: z.string(), year: z.number() }).optional(),
     related: z.array(reference("library")).default([]),
-    draft: z.boolean().default(false),
+    stage: stage.default("росток"),
   }),
 });
 
@@ -72,7 +77,7 @@ const questions = defineCollection({
     title: z.string(),
     concepts: z.array(reference("concepts")).default([]),
     reading: z.array(reference("library")).default([]),
-    draft: z.boolean().default(false),
+    stage: stage.default("росток"),
   }),
 });
 

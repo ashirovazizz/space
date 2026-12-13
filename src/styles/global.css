@@ -111,3 +111,10 @@ ol.steps > li { padding: 8px 0; }
 }
 .issue-bar { font: 15px/1.5 var(--sans); background: var(--soft); padding: 10px 14px; border-radius: 4px; margin: 0 0 20px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* стадии: росток — пунктир, побег — линия, вечнозелёное — заливка */
+a.badge { text-decoration: none; }
+.badge.stage[data-stage="росток"] { border-style: dashed; }
+.badge.stage[data-stage="побег"] { color: var(--ink); border-color: var(--muted); }
+.badge.stage[data-stage="вечнозелёное"] { color: var(--ink); background: var(--soft); border-color: var(--line); }
+.stage-line { white-space: nowrap; }

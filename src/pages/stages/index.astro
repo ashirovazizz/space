@@ -1,0 +1,32 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import { STAGES } from "../../stages.mjs";
+
+const about: Record<string, string> = {
+  "росток": "Мысль, заметка, вопрос. Может быть неточной и неполной: выложена, чтобы расти дальше. Возражения и источники сейчас особенно кстати.",
+  "побег": "Черновик в работе: ход мысли уже виден, текст ещё меняется. Следить за ним можно через историю правок.",
+  "вечнозелёное": "Зрелый текст. Его можно цитировать; правки бывают, но редкие и видны в истории.",
+};
+const items = [
+  ...(await getCollection("posts", (p) => !p.data.draft)).map((p) => ({ kind: "текст", title: p.data.title, href: `/${p.data.slug}/`, stage: p.data.stage })),
+  ...(await getCollection("concepts")).map((c) => ({ kind: "понятие", title: c.data.title, href: `/concepts/${c.id}/`, stage: c.data.stage })),
+  ...(await getCollection("questions")).map((q) => ({ kind: "вопрос", title: q.data.title, href: `/questions/${q.id}/`, stage: q.data.stage })),
+].sort((a, b) => a.title.localeCompare(b.title, "ru"));
+---
+<Base title="стадии" description="Что значат пометки росток, побег и вечнозелёное.">
+  <h1>стадии</h1>
+  <p class="lead">Тексты здесь выкладываются не только готовыми. У каждого есть стадия — по ней видно, насколько он зрелый и что с ним можно делать.</p>
+  {STAGES.map((s) => {
+    const list = items.filter((i) => i.stage === s);
+    return (
+      <section>
+        <h2 id={s}><span class="badge stage" data-stage={s}>{s}</span></h2>
+        <p>{about[s]}</p>
+        {list.length > 0
+          ? <ul class="list">{list.map((i) => <li><a class="t" href={i.href}>{i.title}</a><div class="meta">{i.kind}</div></li>)}</ul>
+          : <p class="meta">сейчас ничего</p>}
+      </section>
+    );
+  })}
+</Base>

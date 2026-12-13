@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import type { CollectionEntry } from "astro:content";
+import { parseStageLog } from "./stages.mjs";
 
 export const fmtDate = (d: Date) => new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", year: "numeric" }).format(d);
 
@@ -27,6 +28,14 @@ export const gitDates = (file?: string): Date[] => {
   try {
     return execFileSync("git", ["log", "--follow", "--format=%cI", "--", file], { encoding: "utf8" })
       .split("\n").filter(Boolean).map((s) => new Date(s));
+  } catch { return []; }
+};
+
+// история стадий файла по git: [{stage, date}] от старых к новым
+export const stageHistory = (file?: string): { stage: string; date: Date }[] => {
+  if (!file) return [];
+  try {
+    return parseStageLog(execFileSync("git", ["log", "--follow", "-p", "-G^stage:", "--format=commit-date %cI", "--", file], { encoding: "utf8" }));
   } catch { return []; }
 };
 

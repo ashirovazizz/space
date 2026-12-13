@@ -1,6 +1,6 @@
 ---
 title: каким может быть конвивиальный инструмент в эпоху платформ и ИИ?
-draft: true
+stage: росток
 concepts: [convivialnost, radikalnaya-monopoliya, enshittification]
 reading: [acervus-illich, barbrook-cameron-californian-ideology, ceglowski-haunted-by-data, doctorow-enshittification, farrell-berjon-rewild]
 ---
