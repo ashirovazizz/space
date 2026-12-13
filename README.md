@@ -10,6 +10,7 @@
 |---|---|---|
 | тексты | `/blog/`, посты в корне: `/1160/` | `src/content/posts/*.md` |
 | библиотека | `/library/` | подмодуль `polka/` → `polka/data/polka.yml` |
+| выпуски библиотеки | `/library/issues/` | `src/content/issues/ГГГГ-ММ-ДД.md` (текст — из кнопки «Скопировать выпуск» в Радаре) |
 | понятия | `/concepts/` | `src/content/concepts/*.md` |
 | вопросы | `/questions/` | `src/content/questions/*.md` |
 | созвездия | `/constellations/` | `src/content/constellations/*.md` |
@@ -36,7 +37,11 @@ npm run build      # сайт в dist/, с поисковым индексом
 
 ## Редактор
 
-`/admin/` — Sveltia CMS (`public/admin/config.yml`, версия закреплена в `package.json`, файлы копируются в `dist/admin/cms` при сборке). Вход — fine-grained токеном GitHub с доступом только к этому репозиторию (Contents: Read and write); токен хранится в браузере. Каждое сохранение — коммит в `main`, сервер пересобирает сайт в течение пары минут. Сейчас в редакторе: тексты, переводы, главная.
+`/admin/` — Sveltia CMS (`public/admin/config.yml`, версия закреплена в `package.json`, файлы копируются в `dist/admin/cms` при сборке). Вход — fine-grained токеном GitHub с доступом только к этому репозиторию (Contents: Read and write); токен хранится в браузере. Каждое сохранение — коммит в `main`, сервер пересобирает сайт в течение пары минут. Сейчас в редакторе: тексты, выпуски библиотеки, переводы, главная.
+
+## Чтение
+
+Страница текста — `src/layouts/Doc.astro`: оглавление (на широком экране — на левом поле), сноски `[^1]` на правом поле (`src/rehype-reading.mjs`, проверка — `npm test`), время чтения, история правок из git, «как цитировать» (ГОСТ и BibTeX) и метаданные `citation_*` для Zotero и `og:*` для превью в Telegram. Шрифты Literata и Golos Text лежат на самом сайте (`@fontsource-variable`), сторонних запросов нет.
 
 ## Развёртывание
 

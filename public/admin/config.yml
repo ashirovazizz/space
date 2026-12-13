@@ -44,6 +44,22 @@ collections:
       - { name: from, label: Источник, widget: hidden }
       - { name: body, label: Текст, widget: markdown }
 
+  - name: issues
+    label: Выпуски библиотеки
+    label_singular: выпуск
+    folder: src/content/issues
+    create: true
+    # файл = дата выпуска: 2026-12-20.md
+    slug: '{{year}}-{{month}}-{{day}}'
+    identifier_field: title
+    sortable_fields: [date, title]
+    fields:
+      - { name: title, label: Название выпуска, widget: string }
+      - { name: date, label: Дата (воскресенье), widget: datetime, type: date, default: '{{now}}' }
+      - { name: description, label: Одной фразой, widget: text, required: false, hint: 'Для списка выпусков, RSS и превью в Telegram.' }
+      - { name: draft, label: Черновик, widget: boolean, default: false }
+      - { name: body, label: Текст выпуска, widget: markdown, hint: 'Вставьте сюда то, что копирует кнопка «Скопировать выпуск» в Радаре.' }
+
   - name: translations
     label: Переводы
     label_singular: перевод

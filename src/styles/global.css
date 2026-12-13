@@ -5,8 +5,8 @@
   --line: #e4e0d8;
   --soft: #f2efe8;
   --accent: #8a3b12;
-  --serif: "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --serif: "Literata Variable", "Iowan Old Style", Georgia, serif;
+  --sans: "Golos Text Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   --width: 44rem;
 }
 @media (prefers-color-scheme: dark) {
@@ -14,7 +14,7 @@
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.65 var(--serif); padding: 0 16px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.65 var(--serif); padding: 0 16px; font-variant-numeric: oldstyle-nums proportional-nums; }
 .wrap { max-width: var(--width); margin: 0 auto; padding: 32px 0 80px; }
 a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
 img { max-width: 100%; height: auto; border-radius: 4px; }
@@ -52,3 +52,62 @@ td, th { border-bottom: 1px solid var(--line); padding: 6px 10px 6px 0; text-ali
 [hidden] { display: none !important; }
 ol.steps { padding-left: 1.4em; }
 ol.steps > li { padding: 8px 0; }
+
+/* ---- чтение: Doc.astro ---- */
+.doc-head .meta a { color: inherit; }
+.prose p, .prose li { hyphens: auto; text-wrap: pretty; }
+.prose h2, .prose h3, .prose h4 { scroll-margin-top: 16px; }
+.prose h2 { font-size: 1.45rem; }
+.prose h3 { font-size: 1.15rem; }
+.prose h4 { font-size: 1rem; font-family: var(--sans); font-weight: 600; }
+.prose blockquote { color: var(--ink); font-style: italic; }
+.prose figure, .prose img { margin: 1.6em 0; }
+.prose table { display: block; overflow-x: auto; }
+.prose pre { overflow-x: auto; background: var(--soft); padding: 12px 14px; border-radius: 4px; font-size: 14px; }
+.prose sup a { text-decoration: none; font-family: var(--sans); font-size: .75em; padding: 0 .1em; }
+
+/* оглавление: на узком экране раскрывается, на широком стоит на левом поле */
+.toc { font: 15px/1.5 var(--sans); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 10px 0; margin: 0 0 1.6em; }
+.toc summary { cursor: pointer; color: var(--muted); }
+.toc ul, .toc-side ul { margin: 8px 0 0; padding: 0; list-style: none; }
+.toc li.sub, .toc-side li.sub { padding-left: 1em; }
+.toc li, .toc-side li { margin: 3px 0; }
+.toc a, .toc-side a { color: var(--ink); text-decoration: none; }
+.toc a:hover, .toc-side a:hover { color: var(--accent); text-decoration: underline; }
+.toc-side { display: none; }
+
+/* сноски на полях: копия рядом со ссылкой (rehype-reading.mjs) */
+.sn { display: none; }
+.sn-n { font-weight: 600; }
+.footnotes { font-size: 15px; border-top: 1px solid var(--line); margin-top: 3em; }
+.footnotes h2 { font: 600 14px/1.4 var(--sans); color: var(--muted); }
+
+@media (min-width: 1240px) {
+  .doc { position: relative; }
+  .toc { display: none; }
+  .toc-side { display: block; position: absolute; top: 0; right: calc(100% + 40px); width: 13rem; height: 100%; font: 14px/1.45 var(--sans); }
+  .toc-side ul { position: sticky; top: 24px; margin: 0; }
+  .sn { display: block; float: right; clear: right; width: 14rem; margin-right: -16.5rem; margin-top: .25em; font: 14px/1.45 var(--sans); color: var(--muted); }
+  .footnotes { display: none; }
+}
+
+/* как цитировать */
+.cite { margin-top: 3.5em; padding-top: 1em; border-top: 1px solid var(--line); font: 15px/1.55 var(--sans); }
+.cite h2 { font: 600 14px/1.4 var(--sans); color: var(--muted); margin: 0 0 .6em; }
+.cite-text { margin: 0 0 10px; overflow-wrap: anywhere; }
+.cite details { margin-top: 12px; }
+.cite summary { cursor: pointer; color: var(--muted); }
+.cite pre { font-size: 13px; background: var(--soft); padding: 10px 12px; overflow-x: auto; border-radius: 4px; }
+
+@media print {
+  :root { --bg: #fff; --ink: #000; --muted: #444; --accent: #000; }
+  body { font-size: 11pt; padding: 0; }
+  .site-head nav, .site-foot, .toc, .toc-side, .cite button, .cite details, .chip { display: none !important; }
+  .sn { display: none !important; }
+  .footnotes { display: block !important; }
+  .prose a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; color: #444; overflow-wrap: anywhere; }
+  .prose img { max-height: 40vh; break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+}
+.issue-bar { font: 15px/1.5 var(--sans); background: var(--soft); padding: 10px 14px; border-radius: 4px; margin: 0 0 20px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

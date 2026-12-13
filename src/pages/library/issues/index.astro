@@ -1,0 +1,23 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../../layouts/Base.astro";
+import { fmtDate, numberedIssues } from "../../../lib";
+
+const issues = numberedIssues(await getCollection("issues")).reverse();
+---
+<Base title="выпуски библиотеки" description="Воскресные подборки: 5–7 текстов, которые можно читать бесплатно и законно.">
+  <h1>выпуски</h1>
+  <p class="lead">По воскресеньям — подборка из пяти–семи текстов и проектов: эссе на краю академии, понятия, независимые издания. Всё можно читать бесплатно и законно. Тексты из выпусков попадают в <a href="/library/">библиотеку</a>.</p>
+  {issues.length ? (
+    <ul class="list">
+      {issues.map((i) => (
+        <li>
+          <span class="meta">№ {i.no} · {fmtDate(i.data.date)}</span><br>
+          <a class="t" href={`/library/issues/${i.id}/`}>{i.data.title}</a>
+          {i.data.description && <p class="n">{i.data.description}</p>}
+        </li>
+      ))}
+    </ul>
+  ) : <p class="meta">Первый выпуск выйдет в ближайшее воскресенье.</p>}
+  <p class="meta"><a href="/feed.xml">RSS</a> — выпуски приходят вместе с текстами.</p>
+</Base>

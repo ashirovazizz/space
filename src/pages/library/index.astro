@@ -1,14 +1,21 @@
 ---
 import { getCollection } from "astro:content";
 import Base from "../../layouts/Base.astro";
-import { ACCESS, byline } from "../../lib";
+import { ACCESS, byline, fmtDate, numberedIssues } from "../../lib";
 
 const items = (await getCollection("library")).sort((a, b) => String(a.data.year ?? "").localeCompare(String(b.data.year ?? "")));
 const fields = [...new Set(items.flatMap((e) => e.data.fields))];
+const latest = numberedIssues(await getCollection("issues")).at(-1);
 ---
 <Base search title="библиотека" description="Открытые тексты и проекты, которые можно читать бесплатно и законно.">
   <h1>библиотека</h1>
   <p class="lead">Тексты и проекты, которые можно читать бесплатно и законно: общественное достояние, открытые лицензии, бесплатный доступ у издателя или у самого автора. {items.length} записей. Данные открыты: <a href="https://github.com/ashirovazizz/polka">github.com/ashirovazizz/polka</a>.</p>
+
+  <p class="issue-bar">
+    {latest
+      ? <>свежий выпуск: <a href={`/library/issues/${latest.id}/`}>№ {latest.no}. {latest.data.title}</a> <span class="meta">{fmtDate(latest.data.date)}</span> · <a href="/library/issues/">все выпуски</a></>
+      : <>по воскресеньям здесь выходят <a href="/library/issues/">выпуски</a> — подборки из 5–7 текстов</>}
+  </p>
 
   <div class="filters" role="group" aria-label="Область">
     <button class="chip" type="button" data-f="" aria-pressed="true">все</button>

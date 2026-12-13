@@ -1,7 +1,6 @@
 ---
 import { getCollection, render } from "astro:content";
-import Base from "../layouts/Base.astro";
-import { fmtDate } from "../lib";
+import Doc from "../layouts/Doc.astro";
 
 // посты живут в корне (/1160/), как на старом сайте
 export async function getStaticPaths() {
@@ -9,12 +8,9 @@ export async function getStaticPaths() {
   return posts.map((p) => ({ params: { slug: p.data.slug }, props: { p } }));
 }
 const { p } = Astro.props;
-const { Content } = await render(p);
+const { Content, headings } = await render(p);
 ---
-<Base title={p.data.title} description={p.data.description} search={!p.data.draft}>
-  <article>
-    <h1>{p.data.title}</h1>
-    <p class="meta"><time datetime={p.data.date.toISOString()}>{fmtDate(p.data.date)}</time></p>
-    <Content />
-  </article>
-</Base>
+<Doc title={p.data.title} description={p.data.description} date={p.data.date} body={p.body} filePath={p.filePath}
+     headings={headings} citeKey={`ashirov${p.data.date.getUTCFullYear()}-${p.data.slug}`} search={!p.data.draft}>
+  <Content />
+</Doc>

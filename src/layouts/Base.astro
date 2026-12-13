@@ -1,8 +1,17 @@
 ---
+import "@fontsource-variable/literata/wght.css";
+import "@fontsource-variable/literata/wght-italic.css";
+import "@fontsource-variable/golos-text/index.css";
 import "../styles/global.css";
+import { AUTHOR, SITE_NAME } from "../lib";
 
-interface Props { title?: string; description?: string; search?: boolean }
-const { title, description, search = false } = Astro.props;
+interface Props {
+  title?: string;
+  description?: string;
+  search?: boolean;
+  article?: { date?: Date; modified?: Date }; // для превью в мессенджерах и для Zotero
+}
+const { title, description, search = false, article } = Astro.props;
 const NAV = [
   ["/blog/", "тексты"],
   ["/library/", "библиотека"],
@@ -14,7 +23,9 @@ const NAV = [
   ["/search/", "поиск"],
 ];
 const path = Astro.url.pathname;
-const full = title ? `${title} — азиз аширов` : "азиз аширов";
+const full = title ? `${title} — ${SITE_NAME}` : SITE_NAME;
+const canonical = new URL(path, Astro.site).href;
+const ymd = (d: Date) => d.toISOString().slice(0, 10);
 ---
 <!doctype html>
 <html lang="ru">
@@ -23,6 +34,22 @@ const full = title ? `${title} — азиз аширов` : "азиз аширо
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{full}</title>
   {description && <meta name="description" content={description}>}
+  <link rel="canonical" href={canonical}>
+  <meta property="og:site_name" content={SITE_NAME}>
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content={title ?? SITE_NAME}>
+  <meta property="og:url" content={canonical}>
+  <meta property="og:type" content={article ? "article" : "website"}>
+  {description && <meta property="og:description" content={description}>}
+  {article && <>
+    <meta name="citation_title" content={title}>
+    <meta name="citation_author" content={AUTHOR.bib}>
+    {article.date && <meta name="citation_publication_date" content={ymd(article.date).replaceAll("-", "/")}>}
+    <meta name="citation_fulltext_html_url" content={canonical}>
+    <meta name="citation_language" content="ru">
+    {article.date && <meta property="article:published_time" content={article.date.toISOString()}>}
+    {article.modified && <meta property="article:modified_time" content={article.modified.toISOString()}>}
+  </>}
   <link rel="alternate" type="application/rss+xml" title="азиз аширов" href="/feed.xml">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>

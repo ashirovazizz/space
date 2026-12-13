@@ -1,0 +1,18 @@
+---
+import { getCollection, render } from "astro:content";
+import Doc from "../../../layouts/Doc.astro";
+import { numberedIssues } from "../../../lib";
+
+export async function getStaticPaths() {
+  const all = await getCollection("issues");
+  const nums = new Map(numberedIssues(all).map((i) => [i.id, i.no]));
+  return all.map((i) => ({ params: { id: i.id }, props: { i, no: nums.get(i.id) } }));
+}
+const { i, no } = Astro.props;
+const { Content, headings } = await render(i);
+---
+<Doc title={i.data.title} description={i.data.description} date={i.data.date} body={i.body} filePath={i.filePath}
+     headings={headings} search={!i.data.draft}>
+  <Fragment slot="meta"><a href="/library/issues/">{no ? `выпуск № ${no}` : "черновик выпуска"}</a> · </Fragment>
+  <Content />
+</Doc>

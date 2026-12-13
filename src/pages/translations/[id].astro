@@ -1,6 +1,6 @@
 ---
 import { getCollection, render } from "astro:content";
-import Base from "../../layouts/Base.astro";
+import Doc from "../../layouts/Doc.astro";
 
 export async function getStaticPaths() {
   const items = await getCollection("translations");
@@ -10,16 +10,13 @@ export async function getStaticPaths() {
   return items.map((t) => ({ params: { id: t.id }, props: { t } }));
 }
 const { t } = Astro.props;
-const { Content } = await render(t);
+const { Content, headings } = await render(t);
 const o = t.data.original;
 ---
-<Base title={t.data.title} search>
-  <article>
-    <h1>{t.data.title}</h1>
-    <p class="meta">
-      {o.authors.join(", ")} · «{o.title}», {o.year}{o.venue ? `, ${o.venue}` : ""} ·
-      <a href={o.url}>оригинал</a> · перевод: {t.data.translator}
-    </p>
-    <Content />
-  </article>
-</Base>
+<Doc title={t.data.title} date={t.data.date} body={t.body} filePath={t.filePath} headings={headings}>
+  <Fragment slot="meta">
+    {o.authors.join(", ")} · «{o.title}», {o.year}{o.venue ? `, ${o.venue}` : ""} ·
+    <a href={o.url}>оригинал</a> · перевод: {t.data.translator}{t.data.date ? " · " : ""}
+  </Fragment>
+  <Content />
+</Doc>

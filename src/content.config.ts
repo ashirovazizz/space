@@ -87,9 +87,21 @@ const constellations = defineCollection({
   }),
 });
 
+// Выпуски библиотеки: воскресные подборки 5–7 текстов из Радара. Файл — YYYY-MM-DD.md,
+// текст — Markdown, который копирует кнопка «Скопировать выпуск» в Радаре.
+const issues = defineCollection({
+  loader: glob({ pattern: "[0-9]*.md", base: "src/content/issues" }),
+  schema: z.object({
+    title: z.string(),
+    date: z.coerce.date(),
+    description: z.string().optional(),
+    draft: z.boolean().default(false),
+  }),
+});
+
 const pages = defineCollection({
   loader: glob({ pattern: "*.md", base: "src/content/pages" }),
   schema: z.object({ title: z.string() }),
 });
 
-export const collections = { posts, library, translations, concepts, questions, constellations, pages };
+export const collections = { posts, library, issues, translations, concepts, questions, constellations, pages };

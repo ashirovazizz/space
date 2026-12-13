@@ -1,0 +1,81 @@
+---
+// Страница одного текста: пост, перевод, выпуск библиотеки.
+// Заголовок, сведения, оглавление, текст со сносками на полях, блок «как цитировать».
+import type { MarkdownHeading } from "astro";
+import Base from "./Base.astro";
+import { fmtDate, readingMinutes, gitDates, gostCite, bibtex, REPO } from "../lib";
+
+interface Props {
+  title: string;
+  description?: string;
+  date?: Date;
+  body?: string;          // исходный Markdown — для времени чтения
+  filePath?: string;      // путь файла в репозитории — для истории правок
+  headings?: MarkdownHeading[];
+  citeKey?: string;       // ключ BibTeX; без него блока «как цитировать» нет
+  search?: boolean;
+}
+const { title, description, date, body, filePath, headings = [], citeKey, search = true } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+
+// импорт из Bear — один коммит; «изменено» показываем, только если правок было больше
+const commits = gitDates(filePath);
+const modified = commits.length > 1 ? commits[0] : undefined;
+
+// оглавление: самый верхний уровень, где хотя бы три заголовка, и всё, что выше него
+const hs = headings.filter((h) => h.slug !== "footnote-label");
+const level = [...new Set(hs.map((h) => h.depth))].sort().find((d) => hs.filter((h) => h.depth === d).length >= 3);
+const toc = level ? hs.filter((h) => h.depth <= level) : [];
+const hasToc = toc.length >= 3;
+const minDepth = Math.min(...toc.map((h) => h.depth));
+---
+<Base title={title} description={description} search={search} article={{ date, modified }}>
+  <article class="doc">
+    <header class="doc-head">
+      <h1>{title}</h1>
+      <p class="meta">
+        <slot name="meta" />
+        {date && <time datetime={date.toISOString()}>{fmtDate(date)}</time>}
+        {body && <span> · ≈ {readingMinutes(body)} мин</span>}
+        {modified && <span> · изменено {fmtDate(modified)} · <a href={`${REPO}/commits/main/${filePath}`}>история правок</a></span>}
+      </p>
+    </header>
+    {hasToc && (
+      <nav class="toc-side" aria-label="Содержание">
+        <ul>{toc.map((h) => <li class:list={{ sub: h.depth > minDepth }}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+      </nav>
+      <details class="toc">
+        <summary>содержание</summary>
+        <ul>{toc.map((h) => <li class:list={{ sub: h.depth > minDepth }}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+      </details>
+    )}
+    <div class="prose">
+      <slot />
+    </div>
+    {citeKey && (
+      <section class="cite" aria-labelledby="cite-h">
+        <h2 id="cite-h">как цитировать</h2>
+        <p class="cite-text" id="cite-text">{gostCite(title, url, date)}<span data-today></span></p>
+        <button type="button" class="chip" data-copy="cite-text">скопировать</button>
+        <details>
+          <summary>BibTeX</summary>
+          <pre id="cite-bib">{bibtex(citeKey, title, url, date)}</pre>
+          <button type="button" class="chip" data-copy="cite-bib">скопировать BibTeX</button>
+        </details>
+      </section>
+    )}
+  </article>
+  <script>
+    // дата обращения — сегодняшняя, у читателя
+    const d = new Date();
+    const today = `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`;
+    document.querySelectorAll("[data-today]").forEach((s) => (s.textContent = ` (дата обращения: ${today}).`));
+    document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
+      const text = document.getElementById(b.dataset.copy!)!.textContent!.trim();
+      const label = b.textContent;
+      try { await navigator.clipboard.writeText(text); b.textContent = "скопировано"; }
+      catch { b.textContent = "не вышло — выделите текст"; }
+      setTimeout(() => (b.textContent = label), 1800);
+    }));
+  </script>
+</Base>
