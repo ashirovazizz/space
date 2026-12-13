@@ -8,26 +8,28 @@ const home = await getEntry("pages", "home");
 const { Content } = await render(home!);
 const posts = (await getCollection("posts", (p) => !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date);
 const nLib = (await getCollection("library")).length;
+const n = (k: number, one: string, few: string, many: string) => `${k} ${k % 10 === 1 && k % 100 !== 11 ? one : k % 10 >= 2 && k % 10 <= 4 && (k % 100 < 10 || k % 100 >= 20) ? few : many}`;
 const SECTIONS = [
-  ["/blog/", "тексты", "статьи, заметки и переводы; у каждого текста есть стадия — от ростка до вечнозелёного", posts.length],
-  ["/library/", "библиотека", "открытые тексты и проекты, которые можно читать бесплатно и законно; выпуски, понятия, вопросы", nLib],
-  ["/tools/", "инструменты", "Полка, Радар и мастерские: то, чем собирается этот сайт", null],
+  ["/blog/", "тексты", n(posts.length, "текст", "текста", "текстов")],
+  ["/library/", "библиотека", n(nLib, "запись", "записи", "записей")],
+  ["/tools/", "инструменты", "полка, радар, мастерские"],
 ] as const;
 ---
 <Base>
-  <Content />
-  <div class="cols" style="margin-top:40px">
-    {SECTIONS.map(([href, name, about, count]) => (
-      <section>
-        <h2><a href={href}>{name}</a>{count ? <span class="meta"> {count}</span> : null}</h2>
-        <p>{about}</p>
-      </section>
-    ))}
-  </div>
+  <nav class="big" aria-label="Разделы сайта">
+    {SECTIONS.map(([href, name, note]) => <a href={href}><span class="riso">{name}</span> <small>{note}</small></a>)}
+  </nav>
+  <div class="home-text"><Content /></div>
+  <!-- фото — в две краски сайта: тени синие, середина розовая, свет — бумага -->
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="riso" color-interpolation-filters="sRGB">
+    <feColorMatrix type="saturate" values="0" />
+    <feComponentTransfer><feFuncR type="table" tableValues=".196 1 .96" /><feFuncG type="table" tableValues=".333 .282 .965" /><feFuncB type="table" tableValues=".643 .69 .973" /></feComponentTransfer>
+  </filter></svg>
   <h2>новые тексты</h2>
+  <p class="meta">Толщина названия — <a href="/stages/">стадия текста</a>: <span data-stage="росток">росток</span>, <span data-stage="побег">побег</span>, <span data-stage="вечнозелёное">вечнозелёное</span>.</p>
   <ul class="list">
     {posts.slice(0, 5).map((p) => (
-      <li><a class="t" href={`/${p.data.slug}/`}>{p.data.title}</a> <Stage stage={p.data.stage} list /><div class="meta">{fmtDate(p.data.date)}</div></li>
+      <li><a class="t" data-stage={p.data.stage} href={`/${p.data.slug}/`}>{p.data.title}</a> <Stage stage={p.data.stage} list /><div class="meta">{fmtDate(p.data.date)}</div></li>
     ))}
   </ul>
 </Base>

@@ -14,7 +14,7 @@ const reading = await getEntries(q.data.reading);
 ---
 <Base title={q.data.title} search>
   <article>
-    <h1>{q.data.title}</h1>
+    <h1 data-stage={q.data.stage}>{q.data.title}</h1>
     <p class="meta"><Stage stage={q.data.stage} file={q.filePath} /></p>
     <Content />
     {concepts.length > 0 && <p class="meta">понятия: {concepts.map((c, i) => <>{i ? ", " : ""}<a href={`/concepts/${c.id}/`}>{c.data.title}</a></>)}</p>}

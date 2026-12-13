@@ -24,7 +24,7 @@ const items = [
         <h2 id={s}><span class="badge stage" data-stage={s}>{s}</span></h2>
         <p>{about[s]}</p>
         {list.length > 0
-          ? <ul class="list">{list.map((i) => <li><a class="t" href={i.href}>{i.title}</a><div class="meta">{i.kind}</div></li>)}</ul>
+          ? <ul class="list">{list.map((i) => <li><a class="t" data-stage={i.stage} href={i.href}>{i.title}</a><div class="meta">{i.kind}</div></li>)}</ul>
           : <p class="meta">сейчас ничего</p>}
       </section>
     );

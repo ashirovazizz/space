@@ -10,7 +10,7 @@ const items = (await getCollection("concepts")).sort((a, b) => a.data.title.loca
   <ul class="list">
     {items.map((c) => (
       <li>
-        <a class="t" href={`/concepts/${c.id}/`}>{c.data.title}</a> <Stage stage={c.data.stage} list />
+        <a class="t" data-stage={c.data.stage} href={`/concepts/${c.id}/`}>{c.data.title}</a> <Stage stage={c.data.stage} list />
         {c.data.coined && <div class="meta">{c.data.original ? `${c.data.original} · ` : ""}{c.data.coined.by}, «{c.data.coined.work}», {c.data.coined.year}</div>}
       </li>
     ))}

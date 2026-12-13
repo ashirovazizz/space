@@ -8,6 +8,6 @@ const posts = (await getCollection("posts", (p) => !p.data.draft)).sort((a, b) =
 <Base title="тексты">
   <h1>тексты</h1>
   <ul class="list">
-    {posts.map((p) => <li><a class="t" href={`/${p.data.slug}/`}>{p.data.title}</a> <Stage stage={p.data.stage} list /><div class="meta">{fmtDate(p.data.date)}</div></li>)}
+    {posts.map((p) => <li><a class="t" data-stage={p.data.stage} href={`/${p.data.slug}/`}>{p.data.title}</a> <Stage stage={p.data.stage} list /><div class="meta">{fmtDate(p.data.date)}</div></li>)}
   </ul>
 </Base>

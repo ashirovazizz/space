@@ -34,7 +34,7 @@ const minDepth = Math.min(...toc.map((h) => h.depth));
 <Base title={title} description={description} search={search} article={{ date, modified }}>
   <article class="doc">
     <header class="doc-head">
-      <h1>{title}</h1>
+      <h1 data-stage={stage}>{title}</h1>
       <p class="meta">
         <slot name="meta" />
         {date && <time datetime={date.toISOString()}>{fmtDate(date)}</time>}
