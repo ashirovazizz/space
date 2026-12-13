@@ -17,9 +17,10 @@
 ```bash
 sudo useradd --system --create-home --shell /bin/bash site || true
 sudo mkdir -p /var/www/space && sudo chown site:site /var/www/space
-sudo -u site git clone --recurse-submodules https://github.com/ashirovazizz/<РЕПОЗИТОРИЙ-САЙТА> /home/site/space
+sudo -u site git clone --recurse-submodules https://github.com/ashirovazizz/space /home/site/space
 sudo -u site /home/site/space/deploy/deploy.sh
 ```
+Репозиторий публичный, ключи не нужны. Если клон просит логин — значит, репозиторий сделали приватным: остановись и попроси владельца либо открыть его, либо добавить deploy key (только чтение); пароли и токены в чат не принимай.
 Последняя команда должна закончиться строкой `готово: …`, а в `/var/www/space` должны появиться `index.html`, `1160/`, `library/`, `pagefind/`.
 
 ## 4. Проверить на временном адресе
