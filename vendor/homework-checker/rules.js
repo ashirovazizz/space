@@ -17,7 +17,7 @@ var Rules = (function () {
     specificity: { label: 'Конкретность', icon: '◎', rank: 5 },
     optional: { label: 'Необязательное улучшение', icon: '+', rank: 6 }
   };
-  var STATUS_LABELS = { critical: 'Есть критические пропуски', needs_revision: 'Нужны уточнения', ok: 'Обязательные элементы найдены' };
+  var STATUS_LABELS = { critical: 'Работу стоит доработать', needs_revision: 'Нужны уточнения', ok: 'Обязательные элементы найдены' };
   var REQ_STATUS_LABELS = { present: 'найден', partial: 'частично', missing: 'не найден', uncertain: 'невозможно определить' };
 
   // Слово — буквы/цифры; дефисные слова считаются одним; тире и знаки не считаются.
@@ -130,7 +130,8 @@ var Rules = (function () {
     var issues = [];
 
     var wl = profile.word_limit;
-    if (words < wl.min || words > wl.max) {
+    // warn_above: превышение объёма отмечаем не сразу за верхней границей, а с запасом
+    if (words < wl.min || words > (wl.warn_above || wl.max)) {
       issues.push(issueAt({
         id: 'word-limit', severity: 'required', category: 'format', criterion: 'completeness',
         observation: 'В тексте ' + words + ' слов, задание требует ' + wl.min + '–' + wl.max + '.' + (wl.note ? ' ' + wl.note : ''),

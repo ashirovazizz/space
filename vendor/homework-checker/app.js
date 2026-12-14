@@ -69,8 +69,8 @@ let saveTimer;
 function onTextChange(initial = false) {
   const text = editor.value;
   const words = countWords(text);
-  const { min, max } = state.profile?.word_limit || {};
-  const out = min && (words < min || words > max);
+  const { min, max, warn_above } = state.profile?.word_limit || {};
+  const out = min && (words < min || words > (warn_above || max));
   fill($('words'),
     h('span', { class: out ? 'words-bad' : 'words-ok' }, `${out ? '⚠ ' : '✓ '}${words} слов`),
     min ? h('span', { class: 'muted' }, ` из ${min}–${max}`) : '',
