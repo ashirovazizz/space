@@ -140,7 +140,8 @@ const posts = (await getCollection("posts")).sort((a, b) => +b.data.date - +a.da
 
   let token = store.get("gh-token") ?? "";
   async function gh(path: string, init: RequestInit = {}) {
-    return fetch(API + path.split("/").map(encodeURIComponent).join("/"), {
+    // путь кодируем по частям, а ?ref=main добавляем после — иначе «?» станет частью имени файла
+    return fetch(API + path.split("/").map(encodeURIComponent).join("/") + (init.method ? "" : "?ref=main"), {
       ...init,
       headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", ...(init.body ? { "Content-Type": "application/json" } : {}) },
     });
@@ -203,8 +204,12 @@ const posts = (await getCollection("posts")).sort((a, b) => +b.data.date - +a.da
       fill({ title: "", slug: "", date: ymd(new Date()), stage: "росток", draft: false, desc: "", body: "" });
     } else {
       status("загружаю…");
-      const r = await gh(`${file}?ref=main`);
-      if (!r.ok) { status(r.status === 404 ? "Такого файла нет в репозитории." : `GitHub ответил ошибкой ${r.status}.`); return; }
+      const r = await gh(file).catch(() => null);
+      if (!r?.ok) {
+        const why = !r ? "Нет связи с GitHub. Проверьте интернет и обновите страницу." : r.status === 404 ? "Этого текста нет в репозитории: возможно, его переименовали или удалили." : r.status === 401 ? "Ключ больше не действует. Выйдите из редактора и войдите с новым ключом." : `GitHub ответил ошибкой ${r.status}. Обновите страницу.`;
+        $("ed").innerHTML = `<h1>не открылось</h1><p>${why}</p><p><a href="/write/">← черновики и тексты</a></p>`;
+        return;
+      }
       const j = await r.json(); sha = j.sha;
       const raw = dec(j.content);
       const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
@@ -244,7 +249,7 @@ const posts = (await getCollection("posts")).sort((a, b) => +b.data.date - +a.da
     try {
       const isNew = !file;
       const path = file || `src/content/posts/${f.slug}.md`;
-      if (isNew && (await gh(`${path}?ref=main`)).ok) { status("Текст с таким адресом уже есть. Придумайте другой адрес."); return; }
+      if (isNew && (await gh(path)).ok) { status("Текст с таким адресом уже есть. Придумайте другой адрес."); return; }
       const r = await put(path, enc(compose()), `${isNew ? "Новый текст" : "Правка"}: ${f.slug}`, sha);
       if (r.status === 409 || r.status === 422) { status("Текст успели изменить в другом месте. Ваш вариант сохранён в браузере: обновите страницу и откройте его."); return; }
       if (r.status === 401) { status("Ключ больше не действует. Выйдите и войдите с новым ключом."); return; }
