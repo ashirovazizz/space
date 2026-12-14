@@ -257,9 +257,10 @@ function issueCard(i) {
 }
 
 // Отзыв уходит на сервер, только если страница открыта с server.py: номер правила и оценка, без текста.
+const FEEDBACK_URL = document.querySelector('meta[name="hwc-feedback"]')?.content;
 function feedback(issue, value, button) {
-  if (location.protocol.startsWith('http')) {
-    fetch('api/feedback', {
+  if (FEEDBACK_URL && location.protocol.startsWith('http')) {
+    fetch(FEEDBACK_URL, {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ assignment: state.profile.id, version: state.profile.version, rule: issue.rule, value }),
     }).catch(() => {});

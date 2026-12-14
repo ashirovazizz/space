@@ -9,9 +9,10 @@ interface Props {
   description?: string;
   search?: boolean;
   noindex?: boolean;
+  bare?: boolean; // без меню и подвала: страница-инструмент, на которую приходят с другой платформы
   article?: { date?: Date; modified?: Date }; // для превью в мессенджерах и для Zotero
 }
-const { title, description, search = false, article, noindex = false } = Astro.props;
+const { title, description, search = false, article, noindex = false, bare = false } = Astro.props;
 // три раздела; старые адреса подразделов не меняются, они просто живут внутри разделов
 const SECTIONS = {
   texts: { href: "/blog/", label: "тексты", sub: [["/blog/", "все тексты"], ["/translations/", "переводы"], ["/stages/", "стадии"]] },
@@ -58,21 +59,21 @@ const ymd = (d: Date) => d.toISOString().slice(0, 10);
 </head>
 <body>
   <div class="wrap">
-    <header class="site-head">
+    {!bare && <header class="site-head">
       <a class="site-name" href="/">азиз аширов</a>
       <nav class="site-nav" aria-label="Разделы">
         {Object.entries(SECTIONS).map(([k, s]) => <a href={s.href} aria-current={k === section ? "page" : undefined}>{s.label}</a>)}
         <a href="/search/" aria-current={path === "/search/" ? "page" : undefined}>поиск</a>
       </nav>
       {sub.length > 0 && <nav class="sub-nav" aria-label="Подразделы">{sub.map(([h, l]) => <a href={h} aria-current={h === path ? "page" : undefined}>{l}</a>)}</nav>}
-    </header>
+    </header>}
     <main data-pagefind-body={search ? "" : undefined}>
       <slot />
     </main>
-    <footer class="site-foot">
+    {!bare && <footer class="site-foot">
       <a href="https://t.me/digilitant">телеграм-канал</a> · <a href="/feed.xml">rss</a> ·
       <a href="https://github.com/ashirovazizz/polka">открытая полка</a> · <a href="/write/">редактор</a>
-    </footer>
+    </footer>}
   </div>
 </body>
 </html>

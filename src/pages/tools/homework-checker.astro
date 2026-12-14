@@ -11,7 +11,7 @@ import app from "../../../vendor/homework-checker/app.js?url";
 const m = page.match(/<!-- hwc:start[^>]*-->([\s\S]*?)<!-- hwc:end -->/);
 if (!m) throw new Error("vendor/homework-checker/index.html: нет меток hwc:start / hwc:end");
 ---
-<Base title="предпроверка домашней работы" description="Предварительная проверка заданий 7 и 8 курса «Социально объяснимый ИИ»: какие обязательные элементы найдены и что стоит доработать. По правилам, без ИИ; текст не покидает браузер.">
+<Base bare title="предпроверка домашней работы" description="Предварительная проверка заданий 7 и 8 курса «Социально объяснимый ИИ»: какие обязательные элементы найдены и что стоит доработать. По правилам, без ИИ; текст не покидает браузер.">
   <Fragment set:html={m[1]} />
   <script is:inline src={rules}></script>
   <script is:inline src={assignments}></script>
