@@ -23,20 +23,25 @@ const posts = (await getCollection("posts")).sort((a, b) => +b.data.date - +a.da
   <section id="pick" hidden>
     <h1>редактор</h1>
     <p><a class="w-btn" href="/write/?new=1">новый текст</a></p>
-    <ul class="list">
-      {posts.map((p) => (
-        <li>
-          <a class="t" data-stage={p.data.stage} href={`/write/?file=${encodeURIComponent(p.filePath!)}`}>{p.data.title}</a>
-          {p.data.draft && <span class="badge">черновик</span>}
-          <div class="meta">{fmtDate(p.data.date)}</div>
-        </li>
+    <h2>черновики</h2>
+    <p class="meta">Читатели не видят их ни в списках, ни в поиске, ни в RSS. Здесь их можно дописывать сколько угодно, а когда текст готов — снять галочку «черновик» и сохранить.</p>
+    <ul class="list" id="list-draft">
+      {posts.filter((p) => p.data.draft).map((p) => (
+        <li data-file={p.filePath}><a class="t" data-stage={p.data.stage} href={`/write/?file=${encodeURIComponent(p.filePath!)}`}>{p.data.title}</a><div class="meta">{fmtDate(p.data.date)}</div></li>
+      ))}
+    </ul>
+    <p class="meta" id="none-draft">Черновиков нет. Начните новый текст и поставьте галочку «черновик».</p>
+    <h2>опубликованные</h2>
+    <ul class="list" id="list-pub">
+      {posts.filter((p) => !p.data.draft).map((p) => (
+        <li data-file={p.filePath}><a class="t" data-stage={p.data.stage} href={`/write/?file=${encodeURIComponent(p.filePath!)}`}>{p.data.title}</a><div class="meta">{fmtDate(p.data.date)}</div></li>
       ))}
     </ul>
     <p class="meta"><button class="w-link" type="button" id="logout">выйти из редактора</button></p>
   </section>
 
   <form id="ed" hidden>
-    <p class="meta"><a href="/write/">← все тексты</a></p>
+    <p class="meta"><a href="/write/">← черновики и тексты</a></p>
     <label class="sr-only" for="title">Заголовок</label>
     <textarea id="title" class="w-title" rows="1" placeholder="Заголовок" data-stage="вечнозелёное"></textarea>
 
@@ -49,7 +54,7 @@ const posts = (await getCollection("posts")).sort((a, b) => +b.data.date - +a.da
         <label><input type="radio" name="stage" value="побег"> побег</label>
         <label><input type="radio" name="stage" value="вечнозелёное"> вечнозелёное</label>
       </fieldset>
-      <label class="w-check"><input id="draft" type="checkbox"> черновик — не показывать в списках</label>
+      <label class="w-check"><input id="draft" type="checkbox"> черновик: пишу дальше, читателям не показывать</label>
       <label class="w-wide">подзаголовок для превью и RSS <input id="desc" autocomplete="off"></label>
     </div>
 
@@ -246,9 +251,10 @@ const posts = (await getCollection("posts")).sort((a, b) => +b.data.date - +a.da
       if (!r.ok) { status(`GitHub ответил ошибкой ${r.status}. Ваш текст сохранён в браузере, попробуйте ещё раз.`); return; }
       sha = (await r.json()).content.sha;
       store.del(draftKey());
+      remember({ file: path, title: f.title.trim(), stage: f.stage, draft: f.draft });
       if (isNew) { file = path; history.replaceState(null, "", `/write/?file=${encodeURIComponent(path)}`); $("slug").readOnly = true; origDate = new Date(`${f.date}T12:00:00Z`); }
       saved = JSON.stringify(form()); showOpen(f.slug);
-      status(f.draft ? "Сохранено как черновик. По ссылке — через пару минут." : "Сохранено. На сайте — через пару минут.");
+      status(f.draft ? "Сохранено в черновики. Найти его: «← черновики и тексты». Читатели его не видят." : "Сохранено. На сайте — через пару минут.");
     } catch { status("Нет связи с GitHub. Текст сохранён в браузере, попробуйте ещё раз."); }
     finally { btn.disabled = false; }
   });
@@ -319,10 +325,34 @@ const posts = (await getCollection("posts")).sort((a, b) => +b.data.date - +a.da
     document.querySelectorAll<HTMLButtonElement>("[data-md]").forEach((x) => (x.disabled = prev));
   }));
 
+  // недавно сохранённое: список на странице собран при последней сборке сайта, а сохранение приходит на сайт через пару минут
+  type Recent = { file: string; title: string; stage: string; draft: boolean; t?: number };
+  // через сутки сайт точно пересобран, дальше верим списку со страницы
+  const recent = (): Recent[] => { try { return (JSON.parse(store.get("write:recent") ?? "[]") as Recent[]).filter((r) => Date.now() - (r.t ?? 0) < 864e5); } catch { return []; } };
+  function remember(r: Recent) { store.set("write:recent", JSON.stringify([{ ...r, t: Date.now() }, ...recent().filter((x) => x.file !== r.file)].slice(0, 30))); }
+  function fillPick() {
+    for (const r of recent().reverse()) {
+      let li = document.querySelector<HTMLLIElement>(`#pick li[data-file="${CSS.escape(r.file)}"]`);
+      if (!li) { li = document.createElement("li"); li.dataset.file = r.file; li.innerHTML = '<a class="t"></a><div class="meta">сохранено, на сайте через пару минут</div>'; }
+      const a = li.querySelector("a")!;
+      a.textContent = r.title; a.dataset.stage = r.stage; a.href = `/write/?file=${encodeURIComponent(r.file)}`;
+      $(r.draft ? "list-draft" : "list-pub").prepend(li);
+    }
+    // начатый, но ни разу не сохранённый текст
+    const local = store.get("write:new");
+    if (local) {
+      const li = document.createElement("li");
+      li.innerHTML = '<a class="t" data-stage="росток" href="/write/?new=1"></a><div class="meta">ещё не сохранён — только в этом браузере</div>';
+      li.querySelector("a")!.textContent = JSON.parse(local).title || "Без названия";
+      $("list-draft").prepend(li);
+    }
+    $("none-draft").hidden = $("list-draft").children.length > 0;
+  }
+
   function route() {
     $("login").hidden = !!token; $("pick").hidden = true; $("ed").hidden = true;
     if (!token) return;
-    if (file || params.has("new")) openFile(); else $("pick").hidden = false;
+    if (file || params.has("new")) openFile(); else { fillPick(); $("pick").hidden = false; }
   }
   route();
 </script>

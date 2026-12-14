@@ -12,5 +12,6 @@ const { Content, headings } = await render(p);
 ---
 <Doc title={p.data.title} description={p.data.description} date={p.data.date} body={p.body} filePath={p.filePath}
      headings={headings} citeKey={`ashirov${p.data.date.getUTCFullYear()}-${p.data.slug}`} search={!p.data.draft} stage={p.data.stage}>
+  {p.data.draft && <span slot="meta"><span class="badge">черновик</span> </span>}
   <Content />
 </Doc>
