@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Предпроверка домашней работы</title>
+  <meta name="claude:search" content="Сервис предварительной проверки домашних работ слушателей курса по заданиям 7–9. Слушатель вставляет текст в редактор слева и видит справа найденные обязательные элементы, замечания с подсветкой фрагментов и три приоритетные правки. Проверка по правилам, без ИИ, похоже на Главред.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#editor">К тексту работы</a>
+  <header class="topbar">
+    <div class="brand">Предпроверка<span> домашней работы</span></div>
+    <label class="field">
+      <span class="sr-only">Задание</span>
+      <select id="assignment" aria-label="Задание"></select>
+    </label>
+    <div id="words" class="words" aria-live="polite"></div>
+    <div id="saved" class="saved" aria-live="polite"></div>
+    <div class="actions">
+      <button id="check" class="primary" type="button">Проверить</button>
+      <button id="clear" type="button">Очистить</button>
+      <details class="menu">
+        <summary>Экспорт</summary>
+        <div class="menu-list">
+          <button id="copy-report" type="button">Скопировать отчёт (Markdown)</button>
+          <button id="download-report" type="button">Скачать отчёт .md</button>
+          <button id="copy-text" type="button">Скопировать текст работы</button>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Панели">
+    <button role="tab" id="tab-text" aria-controls="pane-text" aria-selected="true" type="button">Текст</button>
+    <button role="tab" id="tab-review" aria-controls="pane-review" aria-selected="false" type="button">Проверка</button>
+  </nav>
+
+  <main class="layout">
+    <section id="pane-text" class="pane pane-text" role="tabpanel" aria-labelledby="tab-text">
+      <details id="card" class="card" open></details>
+      <div id="privacy" class="privacy" hidden></div>
+      <div id="stale" class="stale" hidden role="status">Текст изменён после проверки. Подсветка скрыта — запустите повторную проверку.</div>
+      <div class="editor-wrap">
+        <div id="backdrop" class="backdrop" aria-hidden="true"></div>
+        <label for="editor" class="sr-only">Текст работы</label>
+        <textarea id="editor" spellcheck="true" placeholder="Вставьте или напишите текст работы. Форматирование при вставке не переносится. Ctrl+Enter — проверить." maxlength="30000"></textarea>
+      </div>
+      <p class="hint">Проверка идёт в браузере по правилам, без ИИ: текст никуда не отправляется. Черновик хранится только в этом браузере; «Очистить» удаляет его.</p>
+    </section>
+
+    <section id="pane-review" class="pane pane-review" role="tabpanel" aria-labelledby="tab-review" aria-live="polite">
+      <div id="review">
+        <p class="disclaimer" id="disclaimer"></p>
+        <div class="empty">
+          <h2>Как это работает</h2>
+          <ol>
+            <li>Выберите задание и прочитайте карточку слева.</li>
+            <li>Вставьте текст и нажмите «Проверить».</li>
+            <li>Исправьте текст и проверьте ещё раз — сервис покажет, какие замечания устранены.</li>
+          </ol>
+          <p class="muted">Проверка идёт по правилам, без ИИ, и ничего не отправляет. Правила ищут слова-признаки, поэтому могут ошибаться: окончательное решение за вами и преподавателем.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="rules.js"></script>
+  <script src="assignments.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
