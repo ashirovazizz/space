@@ -1,0 +1,177 @@
+/* Предпроверка в стиле ashirovazizz.space: две краски (синяя и розовая) на холодной бумаге.
+   Цвета и шрифты (--bg, --ink, --muted, --line, --soft, --blue, --pink, --display, --sans) задаёт сайт;
+   для запуска без сайта они продублированы в index.html. Всё ограничено .hwc, чтобы не задеть стили сайта. */
+.hwc {
+  --paper: color-mix(in srgb, var(--bg) 70%, #fff);
+  --purple: color-mix(in srgb, var(--pink) 45%, var(--blue));
+  /* категории — краски ризографа; в подсветке различаются ещё и линией */
+  --c-safety: var(--pink);
+  --c-required_element: var(--purple);
+  --c-consistency: #ff6c2f;
+  --c-fact_assumption: #d99a00;
+  --c-reasoning: var(--blue);
+  --c-concept_application: #00838a;
+  --c-format: var(--muted);
+  --c-specificity: #00a95c;
+  --c-optional: var(--muted);
+  font: 16px/1.55 var(--sans);
+}
+@media (prefers-color-scheme: dark) { .hwc { --paper: color-mix(in srgb, var(--bg) 93%, #fff); } }
+
+.hwc .lead { font-size: 1.05rem; max-width: 44rem; margin: 0 0 22px; }
+.hwc button, .hwc select { font: inherit; color: var(--ink); }
+.hwc :focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+.hwc .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.hwc .muted { color: var(--muted); }
+
+/* кнопки — как в редакторе сайта: контурные пилюли и синяя главная */
+.hwc button { white-space: nowrap; cursor: pointer; background: transparent; border: 2px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 15px; line-height: 1.2; }
+.hwc button:hover { border-color: var(--pink); }
+.hwc button:disabled { opacity: .5; cursor: progress; }
+.hwc .primary { font: 700 16px/1 var(--display); letter-spacing: -.01em; color: var(--bg); background: var(--blue); border: 0; padding: 12px 20px; }
+.hwc .primary:hover { background: var(--pink); }
+
+/* панель над редактором */
+.hwc-bar { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 0; background: var(--bg); border-bottom: 3px solid var(--blue); }
+.hwc-field { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 15px; }
+.hwc select { max-width: 17rem; background: var(--bg); border: 2px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 15px; }
+.hwc select:focus { border-color: var(--blue); }
+.hwc .words { font-variant-numeric: tabular-nums; font-size: 15px; }
+.hwc .words-ok { color: var(--blue); font-weight: 600; }
+.hwc .words-bad { color: var(--pink); font-weight: 600; }
+.hwc .saved { color: var(--muted); font-size: 14px; }
+.hwc-gap { flex: 1; }
+.hwc .menu { position: relative; }
+.hwc .menu summary { list-style: none; cursor: pointer; border: 2px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 15px; line-height: 1.2; }
+.hwc .menu summary:hover { border-color: var(--pink); }
+.hwc .menu summary::-webkit-details-marker { display: none; }
+.hwc .menu-list { position: absolute; right: 0; top: calc(100% + 6px); z-index: 5; display: grid; min-width: 18rem; padding: 6px; background: var(--bg); border: 2px solid var(--blue); border-radius: 10px; }
+.hwc .menu-list button { border: 0; border-radius: 6px; text-align: left; white-space: normal; }
+.hwc .menu-list button:hover { background: var(--soft); }
+
+/* раскладка: текст слева, проверка справа и едет вместе с прокруткой */
+.hwc .tabs { display: none; }
+.hwc .layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; margin-top: 18px; align-items: start; }
+.hwc .pane-text { display: flex; flex-direction: column; gap: 12px; }
+.hwc .pane-review { position: sticky; top: 76px; max-height: calc(100vh - 92px); overflow: auto; padding-right: 4px; }
+
+/* карточка задания — как оглавление на сайте */
+.hwc .card { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 8px 0; font-size: 15px; }
+.hwc .card summary { cursor: pointer; color: var(--muted); }
+.hwc .card summary:hover { color: var(--ink); }
+.hwc .card h3 { font-size: 15px; margin: 1em 0 .3em; }
+.hwc .card ol, .hwc .card ul { margin: .2em 0; padding-left: 1.3em; }
+.hwc .card li { margin: 3px 0; }
+
+/* полоски-предупреждения — как плашка выпуска на сайте */
+.hwc .privacy, .hwc .stale, .hwc .error { font-size: 15px; background: color-mix(in srgb, var(--pink) 14%, transparent); border-left: 4px solid var(--pink); padding: 10px 14px; }
+.hwc .privacy p, .hwc .privacy ul { margin: .3em 0; }
+.hwc .error { margin-bottom: 16px; }
+.hwc .link { white-space: normal; border: 0; border-radius: 0; padding: 0; background: none; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+.hwc .hint { color: var(--muted); font-size: 14px; margin: 0; }
+
+/* редактор с подсветкой: прозрачная textarea поверх зеркального слоя с тем же шрифтом */
+.hwc .editor-wrap { position: relative; height: 68vh; min-height: 22rem; background: var(--paper); border: 2px solid var(--line); border-radius: 10px; }
+.hwc .editor-wrap:focus-within { border-color: var(--blue); }
+.hwc #editor, .hwc .backdrop {
+  position: absolute; inset: 0; margin: 0; padding: 16px; border: 0;
+  font: 18px/1.65 var(--sans); letter-spacing: normal; white-space: pre-wrap; overflow-wrap: break-word; overflow-y: auto; scrollbar-gutter: stable;
+}
+.hwc #editor { width: 100%; background: transparent; color: var(--ink); resize: none; outline: none; z-index: 1; }
+.hwc .backdrop { color: transparent; pointer-events: none; overflow: hidden; }
+.hwc .backdrop mark { color: transparent; border-radius: 2px; background: color-mix(in srgb, var(--c) 16%, transparent); border-bottom: 2px var(--u, solid) var(--c); }
+.hwc .backdrop mark.active { background: color-mix(in srgb, var(--c) 36%, transparent); }
+
+/* категории: краска + линия подчёркивания */
+.hwc .cat-safety { --c: var(--c-safety); --u: double; }
+.hwc .cat-required_element { --c: var(--c-required_element); --u: solid; }
+.hwc .cat-consistency { --c: var(--c-consistency); --u: dashed; }
+.hwc .cat-fact_assumption { --c: var(--c-fact_assumption); --u: dotted; }
+.hwc .cat-reasoning { --c: var(--c-reasoning); --u: dashed; }
+.hwc .cat-concept_application { --c: var(--c-concept_application); --u: solid; }
+.hwc .cat-format { --c: var(--c-format); --u: solid; }
+.hwc .cat-specificity { --c: var(--c-specificity); --u: dotted; }
+.hwc .cat-optional { --c: var(--c-optional); --u: dotted; }
+
+/* колонка проверки */
+.hwc h2 { font-size: 1.1rem; font-weight: 600; margin: 0 0 .6em; }
+.hwc .disclaimer { margin: 0 0 16px; font-size: 14px; color: var(--muted); }
+.hwc .empty ol { padding-left: 1.3em; }
+.hwc .progress { display: flex; gap: 10px; align-items: center; padding: 16px 0; }
+.hwc .spinner { width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--pink); animation: hwc-spin 1s linear infinite; }
+@keyframes hwc-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .hwc .spinner { animation: none; } }
+
+/* итог: цвет полосы — как метки стадий: розовый, фиолетовый, синий */
+.hwc .summary { padding: 4px 0 4px 16px; margin-bottom: 24px; border-left: 6px solid var(--line); font-size: 15px; }
+.hwc .summary h2 { font: 800 1.35rem/1.2 var(--display); letter-spacing: -.02em; margin: 0 0 8px; }
+.hwc .status-critical { border-left-color: var(--pink); }
+.hwc .status-critical h2 { color: var(--pink); }
+.hwc .status-needs_revision { border-left-color: var(--purple); }
+.hwc .status-needs_revision h2 { color: var(--purple); }
+.hwc .status-ok { border-left-color: var(--blue); }
+.hwc .status-ok h2 { color: var(--blue); text-shadow: .035em .03em 0 var(--pink); }
+.hwc .summary dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 16px; margin: 0; }
+.hwc .summary dt { color: var(--muted); }
+.hwc .summary dd { margin: 0; }
+.hwc .cmp { margin: 8px 0 0; font-weight: 600; }
+.hwc .cmp-reqs { margin: 4px 0 0; padding-left: 1.2em; }
+
+.hwc .block { margin-bottom: 28px; }
+.hwc .priorities { margin: 0; padding-left: 1.4em; font-weight: 600; }
+.hwc .priorities li { margin: 4px 0; }
+.hwc .priorities li::marker { color: var(--pink); font-family: var(--display); }
+.hwc .reqs { list-style: none; margin: 0; padding: 0; }
+.hwc .req { padding: 10px 0; border-bottom: 2px dotted var(--line); font-size: 15px; }
+.hwc .req p { margin: .2em 0; color: var(--muted); }
+.hwc .req-status { display: block; font: 600 13px/1.4 var(--sans); }
+.hwc .req-present .req-status { color: var(--blue); }
+.hwc .req-partial .req-status { color: var(--purple); }
+.hwc .req-missing .req-status { color: var(--pink); }
+.hwc .req-uncertain .req-status { color: var(--muted); }
+
+/* фильтры — пилюли, как выбор стадии в редакторе */
+.hwc .filters { border: 0; padding: 0; margin: 0 0 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+.hwc .filters legend { font-size: 14px; color: var(--muted); padding: 0; margin-bottom: 6px; }
+.hwc .filters label { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; cursor: pointer; border: 2px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+.hwc .filters label:has(input:checked) { border-color: var(--c, var(--blue)); }
+.hwc .filters label:has(input:not(:checked)) { opacity: .55; }
+.hwc .filters input { accent-color: var(--blue); margin: 0; }
+.hwc .tag { display: inline-flex; gap: 2px; align-items: center; font: 600 13px/1.3 var(--sans); padding: 1px 8px; border-radius: 999px; border: 2px solid var(--c); color: color-mix(in srgb, var(--c) 70%, var(--ink)); }
+/* штамп сайта (.badge) — для обязательности; мягкий — серый */
+.hwc .badge { font-size: 12px; padding: 3px 8px; }
+.hwc .badge.soft { color: var(--muted); }
+
+.hwc .issue { padding: 12px 0 12px 14px; margin-bottom: 4px; border-left: 3px solid var(--c, var(--line)); border-bottom: 2px dotted var(--line); font-size: 15px; }
+.hwc .issue.active { background: color-mix(in srgb, var(--c, var(--pink)) 10%, transparent); }
+.hwc .issue header { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.hwc .issue p { margin: .4em 0; }
+.hwc .issue .why { color: var(--muted); }
+.hwc .issue footer { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.hwc .issue footer button { font-size: 13px; padding: 3px 10px; border-width: 1px; }
+.hwc .quote { display: block; width: 100%; white-space: normal; text-align: left; margin: .5em 0; padding: 2px 0 2px 12px; border: 0; border-left: 3px solid var(--pink); border-radius: 0; background: none; color: var(--muted); font-size: 15px; }
+.hwc .quote:hover { color: var(--ink); }
+.hwc .place { font-style: italic; color: var(--muted); }
+.hwc .optional-block .issue { border-left-style: dashed; }
+.hwc .more { width: 100%; margin-top: 8px; }
+.hwc .resolved { list-style: none; padding: 0; margin: 0; }
+.hwc .resolved li { margin: 4px 0; color: var(--muted); }
+
+/* узкий экран: вкладки вместо колонок */
+@media (max-width: 860px) {
+  .hwc-bar { position: static; }
+  .hwc-field { flex-basis: 100%; min-width: 0; }
+  .hwc select { flex: 1; width: 100%; min-width: 0; max-width: none; }
+  .hwc .saved { display: none; }
+  .hwc .tabs { display: flex; gap: 6px; margin-top: 12px; }
+  .hwc .tabs button { flex: 1; }
+  .hwc .tabs button[aria-selected="true"] { background: var(--pink); border-color: var(--pink); color: #fff; }
+  .hwc .layout { display: block; margin-top: 12px; }
+  .hwc .pane { display: none; }
+  .hwc .pane.shown { display: flex; flex-direction: column; }
+  .hwc .pane-review.shown { display: block; position: static; max-height: none; overflow: visible; }
+  .hwc .editor-wrap { height: 60vh; }
+  .hwc .summary dl { grid-template-columns: 1fr; }
+  .hwc .summary dd { margin-bottom: 4px; }
+  .hwc .primary { padding: 10px 16px; font-size: 15px; }
+}

@@ -1,0 +1,23 @@
+---
+// Предпроверка домашних работ. Источник — репозиторий homework-checker-social-ai; копия лежит в vendor/homework-checker/.
+// Разметку берём из его index.html между метками hwc:start и hwc:end, чтобы она не расходилась с оригиналом.
+import Base from "../../layouts/Base.astro";
+import page from "../../../vendor/homework-checker/index.html?raw";
+import "../../../vendor/homework-checker/style.css";
+import rules from "../../../vendor/homework-checker/rules.js?url";
+import assignments from "../../../vendor/homework-checker/assignments.js?url";
+import app from "../../../vendor/homework-checker/app.js?url";
+
+const m = page.match(/<!-- hwc:start[^>]*-->([\s\S]*?)<!-- hwc:end -->/);
+if (!m) throw new Error("vendor/homework-checker/index.html: нет меток hwc:start / hwc:end");
+---
+<Base title="предпроверка домашней работы" description="Предварительная проверка заданий 7 и 8 курса «Социально объяснимый ИИ»: какие обязательные элементы найдены и что стоит доработать. По правилам, без ИИ; текст не покидает браузер.">
+  <Fragment set:html={m[1]} />
+  <script is:inline src={rules}></script>
+  <script is:inline src={assignments}></script>
+  <script is:inline src={app}></script>
+</Base>
+<style is:global>
+  /* инструменту нужны две колонки: на этой странице колонка сайта шире */
+  .wrap:has(.hwc) { max-width: 76rem; }
+</style>

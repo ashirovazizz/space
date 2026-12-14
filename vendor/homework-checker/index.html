@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Предпроверка домашней работы</title>
+  <meta name="claude:search" content="Сервис предварительной проверки домашних работ курса «Социально объяснимый ИИ» по заданиям 7 и 8. Слушатель вставляет текст и видит найденные обязательные элементы, замечания с подсветкой фрагментов и три приоритетные правки. Проверка по правилам, без ИИ.">
+  <!-- Цвета и шрифты сайта ashirovazizz.space; на сайте их задаёт global.css, здесь — для запуска без сайта. -->
+  <style>
+    :root { --bg: #f5f6f8; --ink: #1b2440; --muted: #586080; --line: #d5dae6; --soft: #e9ecf3; --blue: #3255a4; --pink: #ff48b0;
+      --display: "Unbounded Variable", "Golos Text Variable", system-ui, sans-serif; --sans: "Golos Text Variable", system-ui, -apple-system, "Segoe UI", sans-serif; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #151829; --ink: #e8ebf6; --muted: #9aa3c4; --line: #2b3050; --soft: #1e2340; --blue: #94abff; --pink: #ff5db8; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 28px 16px 60px; background: var(--bg); color: var(--ink); font: 18px/1.65 var(--sans); }
+    .wrap { max-width: 76rem; margin: 0 auto; }
+    a { color: var(--blue); }
+    h1, h2, h3 { line-height: 1.2; font-family: var(--display); letter-spacing: -.02em; }
+    h1 { font-size: clamp(1.9rem, 6vw, 2.6rem); font-weight: 800; color: var(--blue); text-shadow: .035em .03em 0 var(--pink); margin: 0 0 .45em; }
+    .lead { color: var(--muted); }
+    .badge { display: inline-block; font: 600 13px/1 var(--sans); color: var(--blue); border: 2px solid currentColor; border-radius: 999px; padding: 4px 10px; transform: rotate(-3deg); }
+    [hidden] { display: none !important; }
+  </style>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<!-- hwc:start — сайт берёт разметку между метками (src/pages/tools/homework-checker.astro) -->
+<div class="hwc">
+  <h1>предпроверка домашней работы</h1>
+  <p class="lead">Для курса «Социально объяснимый ИИ». Вставьте текст задания 7 или 8 — проверка покажет, каких обязательных элементов не хватает и какие фрагменты стоит доработать. Работает по правилам, без ИИ: текст не покидает браузер.</p>
+
+  <div class="hwc-bar">
+    <label class="hwc-field">
+      <span>задание</span>
+      <select id="assignment"></select>
+    </label>
+    <span id="words" class="words" aria-live="polite"></span>
+    <span id="saved" class="saved" aria-live="polite"></span>
+    <span class="hwc-gap"></span>
+    <details class="menu">
+      <summary>Экспорт</summary>
+      <div class="menu-list">
+        <button id="copy-report" type="button">Скопировать отчёт (Markdown)</button>
+        <button id="download-report" type="button">Скачать отчёт .md</button>
+        <button id="copy-text" type="button">Скопировать текст работы</button>
+      </div>
+    </details>
+    <button id="clear" type="button">Очистить</button>
+    <button id="check" class="primary" type="button">Проверить</button>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="Панели">
+    <button role="tab" id="tab-text" aria-controls="pane-text" aria-selected="true" type="button">Текст</button>
+    <button role="tab" id="tab-review" aria-controls="pane-review" aria-selected="false" type="button">Проверка</button>
+  </nav>
+
+  <div class="layout">
+    <section id="pane-text" class="pane pane-text" role="tabpanel" aria-labelledby="tab-text">
+      <details id="card" class="card" open></details>
+      <div id="privacy" class="privacy" hidden></div>
+      <div id="stale" class="stale" hidden role="status">Текст изменён после проверки. Подсветка скрыта — запустите повторную проверку.</div>
+      <div class="editor-wrap">
+        <div id="backdrop" class="backdrop" aria-hidden="true"></div>
+        <label for="editor" class="sr-only">Текст работы</label>
+        <textarea id="editor" spellcheck="true" placeholder="Вставьте или напишите текст работы. Форматирование при вставке не переносится. Ctrl+Enter — проверить." maxlength="30000"></textarea>
+      </div>
+      <p class="hint">Черновик хранится только в этом браузере; «Очистить» удаляет его.</p>
+    </section>
+
+    <section id="pane-review" class="pane pane-review" role="tabpanel" aria-labelledby="tab-review" aria-live="polite">
+      <div id="review">
+        <p class="disclaimer" id="disclaimer"></p>
+        <div class="empty">
+          <h2>Как это работает</h2>
+          <ol>
+            <li>Выберите задание и прочитайте карточку слева.</li>
+            <li>Вставьте текст и нажмите «Проверить».</li>
+            <li>Исправьте текст и проверьте ещё раз — сервис покажет, какие замечания устранены.</li>
+          </ol>
+          <p class="muted">Правила ищут слова-признаки, поэтому могут ошибаться: окончательное решение за вами и преподавателем.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<!-- hwc:end -->
+</div>
+<script src="rules.js"></script>
+<script src="assignments.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

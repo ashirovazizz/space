@@ -239,7 +239,7 @@ function renderResult() {
 function issueCard(i) {
   const isNew = state.result.comparison?.new.includes(i.key);
   const isRemaining = state.result.comparison?.remaining.includes(i.key);
-  return h('article', { class: `issue${i.key === state.activeIssue ? ' active' : ''}`, 'data-id': i.key },
+  return h('article', { class: `issue cat-${i.category}${i.key === state.activeIssue ? ' active' : ''}`, 'data-id': i.key },
     h('header', {}, catTag(i.category), i.severity === 'required' ? h('span', { class: 'badge' }, 'обязательно') : h('span', { class: 'badge soft' }, 'рекомендация'),
       isNew ? h('span', { class: 'badge soft' }, 'новое') : null, isRemaining ? h('span', { class: 'badge soft' }, 'осталось') : null),
     i.start != null
