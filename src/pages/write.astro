@@ -113,6 +113,7 @@ const edit = (f?: string) => `/write/?file=${encodeURIComponent(f!)}`;
     </div>
     <label class="sr-only" for="body">Текст</label>
     <textarea id="body" class="w-body" placeholder="Пишите здесь. Markdown: **жирный**, _курсив_, ## заголовок, > цитата, [ссылка](https://…)"></textarea>
+    <p id="stamps" class="meta" hidden></p>
     <div id="prev" class="prose w-prev" hidden></div>
 
     <div class="w-bar">
@@ -161,6 +162,8 @@ const edit = (f?: string) => `/write/?file=${encodeURIComponent(f!)}`;
   .w-sep { flex: 1; }
   .w-body { display: block; width: 100%; min-height: 62vh; margin-top: 14px; font: 18px/1.65 var(--sans); color: var(--ink); background: color-mix(in srgb, var(--bg) 70%, #fff); border: 2px solid var(--line); border-radius: 10px; padding: 16px; resize: vertical; }
   .w-prev { min-height: 62vh; margin-top: 14px; }
+  .w-prev :global(mark.w-stamp) { background: color-mix(in srgb, var(--pink) 25%, transparent); color: inherit; border-radius: 3px; padding: 0 2px; }
+  #stamps { margin: 10px 0 0; }
   .w-bar { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 16px; padding: 12px 0; margin-top: 12px; background: var(--bg); border-top: 3px solid var(--blue); }
   .w-bar #msg { margin-right: auto; }
   .w-btn { display: inline-block; font: 700 16px/1 var(--display); letter-spacing: -.01em; color: #fff; background: var(--blue); border: 2px solid var(--blue); border-radius: 999px; padding: 12px 20px; cursor: pointer; text-decoration: none; }
@@ -384,6 +387,8 @@ const edit = (f?: string) => `/write/?file=${encodeURIComponent(f!)}`;
     finally { btn.disabled = false; }
   });
 
+  const STAMPS = /(?<![а-яё])(важн(?:о|ый|ая|ое|ые)|интересн(?:о|ый|ая|ое|ые)|актуальн(?:о|ый|ая|ое|ые)|заставляет задуматься|не секрет, что|стоит отметить|в современном мире|играет (?:важную|ключевую) роль|является неотъемлемой частью|на сегодняшний день|в рамках данной|данн(?:ый|ая|ое|ые) (?:текст|статья|работа))(?![а-яё])/gi;
+
   // ---- кнопки оформления ----
   function wrap(before: string, after = before, placeholder = "") {
     const { selectionStart: s, selectionEnd: e, value } = body;
@@ -446,6 +451,22 @@ const edit = (f?: string) => `/write/?file=${encodeURIComponent(f!)}`;
     let html = marked.parse(body.value, { async: false }) as string;
     for (const [u, blob] of localImg) html = html.replaceAll(`src="${u}"`, `src="${blob}"`);
     $("prev").innerHTML = html;
+    // оценочные штампы, которых в голосе автора нет (radar/voice.md): подсвечиваем, ничего не правим
+    const found = new Map<string, number>();
+    const walk = document.createTreeWalker($("prev"), NodeFilter.SHOW_TEXT);
+    const hits: Text[] = [];
+    while (walk.nextNode()) if (STAMPS.test((walk.currentNode as Text).data)) hits.push(walk.currentNode as Text);
+    STAMPS.lastIndex = 0;
+    for (const t of hits) {
+      const frag = document.createDocumentFragment(); let last = 0;
+      for (const m of t.data.matchAll(STAMPS)) {
+        frag.append(t.data.slice(last, m.index), Object.assign(document.createElement("mark"), { textContent: m[0], className: "w-stamp" }));
+        last = m.index! + m[0].length; found.set(m[0].toLowerCase(), (found.get(m[0].toLowerCase()) ?? 0) + 1);
+      }
+      frag.append(t.data.slice(last)); t.replaceWith(frag);
+    }
+    $("stamps").hidden = !prev || !found.size;
+    $("stamps").textContent = found.size ? `Штампы, которых обычно нет в ваших текстах: ${[...found].map(([w, n]) => (n > 1 ? `${w} ×${n}` : w)).join(", ")}. Это подсказка, а не правило.` : "";
     $("prev").hidden = !prev; body.hidden = prev;
     document.querySelectorAll<HTMLButtonElement>("[data-md]").forEach((x) => (x.disabled = prev));
   }));
