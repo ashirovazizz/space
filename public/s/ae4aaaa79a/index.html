@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>DH: ракетный чат — итоги 2026</title>
+<style>
+  body { margin: 0; background: #17133D; color: #fff; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+  img { width: 100%; height: auto; display: block; border-radius: 8px; }
+  p { text-align: center; opacity: .8; }
+</style>
+</head>
+<body>
+<main id="m"><p>загружаю…</p></main>
+<script>
+// Картинки лежат зашифрованными; ключ — в части ссылки после «#», она не уходит на сервер.
+(async () => {
+  const m = document.getElementById("m");
+  try {
+    const b64 = location.hash.slice(1).replace(/-/g, "+").replace(/_/g, "/");
+    const raw = Uint8Array.from(atob(b64 + "===".slice((b64.length + 3) % 4)), (c) => c.charCodeAt(0));
+    const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+    const imgs = [];
+    for (const n of [1, 2]) {
+      const buf = new Uint8Array(await (await fetch(`${n}.bin`, { cache: "no-store" })).arrayBuffer());
+      const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12) }, key, buf.slice(12));
+      const img = new Image(); img.alt = n === 1 ? "Итоги 2026: год в 6 466 сообщениях" : "Итоги 2026: о чём мы говорили";
+      img.src = URL.createObjectURL(new Blob([plain], { type: "image/webp" })); imgs.push(img);
+    }
+    m.replaceChildren(...imgs);
+  } catch { m.innerHTML = "<p>Эта страница открывается только по полной ссылке.</p>"; }
+})();
+</script>
+</body>
+</html>
