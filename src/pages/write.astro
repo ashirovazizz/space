@@ -7,6 +7,7 @@ import { fmtDate } from "../lib";
 
 const posts = (await getCollection("posts")).sort((a, b) => +b.data.date - +a.data.date);
 const concepts = (await getCollection("concepts")).sort((a, b) => a.data.title.localeCompare(b.data.title, "ru"));
+const issues = (await getCollection("issues")).sort((a, b) => +b.data.date - +a.data.date);
 const home = await getEntry("pages", "home");
 const lib = (await getCollection("library")).map((e) => ({ id: e.id, title: e.data.title })).sort((a, b) => a.title.localeCompare(b.title, "ru"));
 const edit = (f?: string) => `/write/?file=${encodeURIComponent(f!)}`;
@@ -30,6 +31,7 @@ const edit = (f?: string) => `/write/?file=${encodeURIComponent(f!)}`;
       <a class="w-btn" href="/write/?new=1">новый текст</a>
       <a class="w-btn w-btn-2" href="/write/?new=concept">новое понятие</a>
       <a class="w-btn w-btn-2" href={edit(home!.filePath)}>главная страница</a>
+      <a class="w-btn w-btn-2" href="/radar/">радар</a>
     </p>
     <h2>черновики</h2>
     <p class="meta">Читатели не видят их ни в списках, ни в поиске, ни в RSS. Здесь их можно дописывать сколько угодно, а когда текст готов — снять галочку «черновик» и сохранить.</p>
@@ -51,6 +53,13 @@ const edit = (f?: string) => `/write/?file=${encodeURIComponent(f!)}`;
         <li data-file={c.filePath}><a class="t" data-stage={c.data.stage} href={edit(c.filePath)}>{c.data.title}</a>{c.data.original && <div class="meta">{c.data.original}</div>}</li>
       ))}
     </ul>
+    <h2>выпуски библиотеки</h2>
+    <ul class="list" id="list-issues">
+      {issues.map((i) => (
+        <li data-file={i.filePath}><a class="t" href={edit(i.filePath)}>{i.data.title}</a>{i.data.draft && <span class="badge">черновик</span>}<div class="meta">{fmtDate(i.data.date)}</div></li>
+      ))}
+    </ul>
+    <p class="meta" id="none-issues" hidden={issues.length > 0}>Выпусков пока нет. Их удобно начинать из <a href="/radar/">Радара</a>: кнопка «опубликовать выпуск».</p>
     <p class="meta"><button class="w-link" type="button" id="logout">выйти из редактора</button></p>
   </section>
 
@@ -170,7 +179,7 @@ const edit = (f?: string) => `/write/?file=${encodeURIComponent(f!)}`;
   const REPO = "ashirovazizz/space";
   const API = `https://api.github.com/repos/${REPO}/contents/`;
   // эти адреса заняты разделами сайта (только для текстов: они живут в корне)
-  const RESERVED = /^(blog|library|concepts|questions|constellations|translations|workshop|stages|tools|lab|write|search|admin|robots|images|pagefind|feed|texts|new-post|404)$/;
+  const RESERVED = /^(blog|library|concepts|questions|constellations|translations|workshop|stages|tools|lab|write|radar|search|admin|robots|images|pagefind|feed|texts|new-post|404)$/;
   const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
   const $ = <T extends HTMLElement = HTMLInputElement>(id: string) => document.getElementById(id) as T;
   const store = {
@@ -212,15 +221,16 @@ const edit = (f?: string) => `/write/?file=${encodeURIComponent(f!)}`;
   $("logout").addEventListener("click", () => { store.del("gh-token"); location.reload(); });
 
   // ---- что редактируем ----
-  type Kind = "posts" | "concepts" | "pages";
+  type Kind = "posts" | "concepts" | "pages" | "issues";
   const KINDS: Record<Kind, { dir: string; fields: string[]; placeholder: string; stage: string; url: (slug: string) => string; list: (draft: boolean) => string; msg: [string, string] }> = {
     posts: { dir: "src/content/posts/", fields: ["title", "slug", "date", "stage", "draft", "desc"], placeholder: "Заголовок", stage: "вечнозелёное", url: (s) => `/${s}/`, list: (d) => (d ? "list-draft" : "list-pub"), msg: ["Новый текст", "Правка"] },
     concepts: { dir: "src/content/concepts/", fields: ["title", "slug", "stage", "original", "coined", "related"], placeholder: "Понятие", stage: "росток", url: (s) => `/concepts/${s}/`, list: () => "list-concepts", msg: ["Новое понятие", "Правка понятия"] },
+    issues: { dir: "src/content/issues/", fields: ["title", "slug", "date", "draft", "desc"], placeholder: "тексты недели: …", stage: "вечнозелёное", url: (s) => `/library/issues/${s}/`, list: () => "list-issues", msg: ["Новый выпуск", "Правка выпуска"] },
     pages: { dir: "src/content/pages/", fields: [], placeholder: "", stage: "вечнозелёное", url: () => "/", list: () => "", msg: ["Новая страница", "Правка главной"] },
   };
   const params = new URLSearchParams(location.search);
   let file = params.get("file") ?? "";
-  const kind: Kind = (Object.keys(KINDS) as Kind[]).find((k) => file.startsWith(KINDS[k].dir)) ?? (params.get("new") === "concept" ? "concepts" : "posts");
+  const kind: Kind = (Object.keys(KINDS) as Kind[]).find((k) => file.startsWith(KINDS[k].dir)) ?? (({ concept: "concepts", issue: "issues" } as Record<string, Kind>)[params.get("new") ?? ""] ?? "posts");
   const K = KINDS[kind];
 
   let sha: string | undefined;
@@ -251,7 +261,7 @@ const edit = (f?: string) => `/write/?file=${encodeURIComponent(f!)}`;
     document.querySelectorAll<HTMLInputElement>('input[name="stage"]').forEach((r) => (r.checked = r.value === f.stage));
     title.dataset.stage = f.stage; fitTitle();
   }
-  const blank = (): Form => ({ title: "", slug: "", date: ymd(new Date()), stage: kind === "posts" ? "росток" : K.stage, draft: false, desc: "", original: "", by: "", work: "", year: "", related: [], body: "" });
+  const blank = (): Form => ({ title: "", slug: "", date: ymd(new Date()), stage: kind === "posts" ? "росток" : K.stage, draft: kind === "issues", desc: "", original: "", by: "", work: "", year: "", related: [], body: "" });
   const dirty = () => JSON.stringify(form()) !== saved;
   function status(text: string) { $("msg").textContent = text; }
   const changed = () => $("ed").dispatchEvent(new Event("input"));
@@ -282,6 +292,9 @@ const edit = (f?: string) => `/write/?file=${encodeURIComponent(f!)}`;
       fm = { slug: f.slug, title: f.title.trim(), ...(f.original.trim() ? { original: f.original.trim() } : {}),
         ...(f.by.trim() ? { coined: { by: f.by.trim(), work: f.work.trim(), year: Number(f.year) } } : {}),
         ...(f.related.length ? { related: f.related } : {}), stage: f.stage, ...extra };
+    } else if (kind === "issues") {
+      const date = origDate && ymd(origDate) === f.date ? origDate : new Date(`${f.date}T12:00:00Z`);
+      fm = { title: f.title.trim(), date, ...(f.desc.trim() ? { description: f.desc.trim() } : {}), ...(f.draft ? { draft: true } : {}), ...extra };
     } else fm = { title: f.title.trim() || "азиз аширов", ...extra };
     return `---\n${yaml.dump(fm, { lineWidth: -1 })}---\n\n${f.body.replace(/\s+$/, "")}\n`;
   }
@@ -289,6 +302,7 @@ const edit = (f?: string) => `/write/?file=${encodeURIComponent(f!)}`;
   function problem(f: Form): string {
     if (kind === "pages") return "";
     if (!f.title.trim()) return "Нужен заголовок.";
+    if (kind === "issues") return /^\d{4}-\d{2}-\d{2}(-\d+)?$/.test(f.slug) ? (f.date ? "" : "Нужна дата.") : "Адрес выпуска — дата воскресенья, например 2026-12-27.";
     if (!SLUG.test(f.slug) || (kind === "posts" && RESERVED.test(f.slug))) return "Адрес: латиница, цифры и дефис, например o-chem-tekst." + (kind === "posts" ? " Имена разделов заняты." : "");
     if (kind === "posts" && !f.date) return "Нужна дата.";
     if (kind === "concepts" && (f.by.trim() || f.work.trim() || f.year) && !(f.by.trim() && f.work.trim() && /^\d{1,4}$/.test(f.year))) return "Кто ввёл: заполните автора, работу и год (цифрами) — или оставьте все три пустыми.";
@@ -300,7 +314,11 @@ const edit = (f?: string) => `/write/?file=${encodeURIComponent(f!)}`;
     document.querySelectorAll<HTMLElement>("#ed [data-f]").forEach((el) => (el.hidden = !K.fields.includes(el.dataset.f!)));
     $("ed-h").hidden = kind !== "pages";
     title.placeholder = K.placeholder;
-    if (!file) fill(blank());
+    if (kind === "issues") $("slug").placeholder = "2026-12-27";
+    // заготовка из Радара: кладётся в localStorage и забирается один раз
+    let pre: Partial<Form> | null = null;
+    if (!file && params.has("prefill")) { try { pre = JSON.parse(store.get("write:prefill") ?? "null"); } catch {} store.del("write:prefill"); }
+    if (!file) fill({ ...blank(), ...(pre ?? {}) });
     else {
       status("загружаю…");
       const r = await gh(file).catch(() => null);
@@ -323,6 +341,7 @@ const edit = (f?: string) => `/write/?file=${encodeURIComponent(f!)}`;
       showOpen(K.url(s));
       status("");
     }
+    if (pre) { saved = JSON.stringify(blank()); store.set(draftKey(), JSON.stringify(form())); status("Заготовка из Радара. Это ещё черновик: сохраните, когда будет готово."); return; }
     saved = JSON.stringify(form());
     // несохранённое с прошлого раза
     const local = store.get(draftKey());

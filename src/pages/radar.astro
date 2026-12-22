@@ -1,0 +1,546 @@
+---
+// Радар на сайте: окно в закрытую мастерскую (ashirovazizz/masterskaya).
+// Подборки и выпуски пишут задачи Claude; здесь автор отмечает находки, отправляет тексты в Полку,
+// начинает тексты в /write/ и правит темы, источники и вкус. Всё — ключом GitHub из браузера, как в /write/.
+import Base from "../layouts/Base.astro";
+---
+<Base title="радар" noindex>
+  <section id="r-login" hidden>
+    <h1>радар</h1>
+    <p>Радар живёт в закрытой мастерской. Чтобы открыть его, нужен тот же ключ GitHub, что и для <a href="/write/">редактора</a>.</p>
+    <form id="r-login-form" class="r-login">
+      <label for="r-token">ключ</label>
+      <input id="r-token" type="password" autocomplete="off" placeholder="github_pat_…" required>
+      <button class="r-btn" type="submit">войти</button>
+    </form>
+    <p class="meta" id="r-login-msg" role="status"></p>
+  </section>
+
+  <section id="r-noaccess" hidden>
+    <h1>радар</h1>
+    <p>Ключ работает, но не видит мастерскую. Добавьте её в ключ:</p>
+    <ol class="steps">
+      <li>github.com → Settings → Developer settings → Fine-grained tokens → ваш ключ → <b>Edit</b>.</li>
+      <li>Repository access → Only select repositories → добавьте <b>ashirovazizz/masterskaya</b> и <b>ashirovazizz/polka</b> (к <b>space</b>).</li>
+      <li>Permissions → Contents → <b>Read and write</b> → Update. Ключ останется тем же, вводить заново не нужно.</li>
+    </ol>
+    <p><button class="r-btn" type="button" id="r-retry">проверить ещё раз</button></p>
+  </section>
+
+  <section id="r-app" hidden>
+    <div class="r-head">
+      <h1>радар</h1>
+      <nav class="r-tabs" aria-label="Разделы радара">
+        <button type="button" data-tab="digest" aria-pressed="true">подборки</button>
+        <button type="button" data-tab="issue" aria-pressed="false">выпуски</button>
+        <button type="button" data-tab="settings" aria-pressed="false">настройки</button>
+      </nav>
+    </div>
+    <p class="meta" id="r-msg" role="status"></p>
+
+    <div id="r-digest" data-pane="digest">
+      <p class="r-pick"><label>подборка <select id="r-dsel"></select></label> <span class="meta" id="r-dstate"></span></p>
+      <div id="r-dbody"></div>
+    </div>
+
+    <div id="r-issue" data-pane="issue" hidden>
+      <p class="r-pick"><label>выпуск <select id="r-isel"></select></label></p>
+      <div id="r-ibody"></div>
+    </div>
+
+    <div id="r-settings" data-pane="settings" hidden>
+      <p class="meta" id="r-state"></p>
+      <div id="r-proposals"></div>
+      <div class="r-file" data-file="radar/request.md">
+        <h2>пожелание к следующей подборке</h2>
+        <p class="meta">Что искать в этот раз, чего избегать, о чём хочется написать. Задачи читают это перед каждым прогоном.</p>
+        <textarea rows="4"></textarea>
+        <p><button class="r-btn r-btn-2" type="button">сохранить</button> <span class="meta" role="status"></span></p>
+      </div>
+      <div class="r-file" data-file="radar/topics.yml" data-yaml="topics">
+        <h2>темы</h2>
+        <p class="meta">По ним ищет подборка. YAML: у каждой темы id, title и список questions.</p>
+        <textarea rows="16" spellcheck="false"></textarea>
+        <p><button class="r-btn r-btn-2" type="button">сохранить</button> <span class="meta" role="status"></span></p>
+      </div>
+      <div class="r-file" data-file="radar/sources.yml" data-yaml="sources">
+        <h2>источники</h2>
+        <p class="meta">kind: Telegram, Медиа, Сайт, Рассылка, Reddit — где смотреть; «Материал» — эталонные тексты для вкуса.</p>
+        <textarea rows="16" spellcheck="false"></textarea>
+        <p><button class="r-btn r-btn-2" type="button">сохранить</button> <span class="meta" role="status"></span></p>
+      </div>
+      <div class="r-file" data-file="radar/taste.md">
+        <h2>вкус</h2>
+        <p class="meta">Главный ориентир для выпусков библиотеки.</p>
+        <textarea rows="10"></textarea>
+        <p><button class="r-btn r-btn-2" type="button">сохранить</button> <span class="meta" role="status"></span></p>
+      </div>
+      <div class="r-file" data-file="radar/voice.md" data-readonly>
+        <h2>голос</h2>
+        <p class="meta">Как вы пишете — собирает задача самообучения по вашим текстам и постам. Можно поправить руками.</p>
+        <textarea rows="10"></textarea>
+        <p><button class="r-btn r-btn-2" type="button">сохранить</button> <span class="meta" role="status"></span></p>
+      </div>
+    </div>
+  </section>
+
+  <dialog id="r-polka" class="r-dialog">
+    <form method="dialog" id="r-pform">
+      <h2>в Полку</h2>
+      <p class="meta">Только законно доступные тексты. Запись уйдёт в открытый репозиторий Полки и через пару минут появится в библиотеке.</p>
+      <div class="r-grid">
+        <label>название <input name="title" required></label>
+        <label>ссылка <input name="url" type="url" required></label>
+        <label>авторы, через запятую <input name="authors"></label>
+        <label>год <input name="year" inputmode="numeric" size="6"></label>
+        <label>язык <input name="lang" placeholder="en" size="6" required></label>
+        <label>что это <select name="kind"><option>текст</option><option>проект</option></select></label>
+        <label>основание доступа
+          <select name="access" required>
+            <option value="">— выберите —</option>
+            <option value="public-domain">общественное достояние</option>
+            <option value="open-license">открытая лицензия</option>
+            <option value="publisher-free">бесплатно у издателя</option>
+            <option value="author-hosted">у автора или наследников</option>
+          </select>
+        </label>
+        <label>лицензия <input name="license" placeholder="CC BY 4.0 — обязательно для открытой лицензии"></label>
+        <label>id <input name="id" pattern="[a-z0-9]+(-[a-z0-9]+)*" required spellcheck="false"></label>
+      </div>
+      <fieldset class="r-fields"><legend>области (1–3)</legend></fieldset>
+      <label class="r-wide">зачем держать на полке, 1–2 предложения <textarea name="note" rows="3" required></textarea></label>
+      <p class="meta" id="r-pmsg" role="status"></p>
+      <p class="r-row"><button class="r-btn" value="save" id="r-psave">добавить в Полку</button> <button class="r-btn r-btn-2" value="cancel" formnovalidate>отмена</button></p>
+    </form>
+  </dialog>
+</Base>
+
+<style is:global>
+  .r-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
+  .r-head h1 { margin-bottom: 8px; }
+  .r-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .r-tabs button, .r-acts button, .r-acts a { font: 500 14px/1 var(--sans); color: var(--ink); background: transparent; border: 2px solid var(--line); border-radius: 999px; padding: 7px 12px; cursor: pointer; text-decoration: none; }
+  .r-tabs button:hover, .r-acts button:hover, .r-acts a:hover { border-color: var(--pink); color: var(--ink); }
+  .r-tabs button[aria-pressed="true"] { background: var(--pink); border-color: var(--pink); color: #fff; }
+  .r-acts button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: var(--bg); }
+  .r-pick select { font: 16px var(--sans); color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: 8px; padding: 6px 8px; max-width: 100%; }
+  .r-summary { font-size: 1.05rem; }
+  .r-card { border-top: 2px dotted var(--line); padding: 18px 0 14px; }
+  .r-card.is-skip { opacity: .45; }
+  .r-card h3 { margin: 0 0 6px; font-size: 1.15rem; line-height: 1.3; }
+  .r-card h3 a { color: var(--ink); text-decoration: none; }
+  .r-card h3 a:hover { color: var(--pink); }
+  .r-card p { margin: .5em 0; }
+  .r-card .r-label { font-weight: 600; color: var(--blue); }
+  .r-hook { border-left: 3px solid var(--pink); padding-left: 12px; margin: .6em 0; font-style: normal; }
+  .r-card details { font-size: 15px; color: var(--muted); }
+  .r-card details summary { cursor: pointer; }
+  .r-src { list-style: none; padding: 0; margin: .4em 0; font-size: 15px; }
+  .r-src li { margin: 2px 0; }
+  .r-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+  .r-acts .r-sep { flex: 0 0 8px; }
+  .r-heat { color: var(--pink); letter-spacing: 1px; }
+  .r-world { list-style: none; padding: 0; }
+  .r-world li { padding: 6px 0; border-bottom: 1px dotted var(--line); }
+  .r-world b { color: var(--blue); }
+  .r-btn { display: inline-block; font: 700 15px/1 var(--display); letter-spacing: -.01em; color: #fff; background: var(--blue); border: 2px solid var(--blue); border-radius: 999px; padding: 11px 18px; cursor: pointer; text-decoration: none; }
+  .r-btn:hover { background: var(--pink); border-color: var(--pink); color: #fff; }
+  .r-btn-2 { color: var(--blue); background: transparent; }
+  .r-btn:disabled { opacity: .5; cursor: wait; }
+  .r-login { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .r-login input, .r-grid input, .r-grid select, .r-wide textarea, .r-file textarea, .r-reason input { font: 16px var(--sans); color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: 8px; padding: 7px 10px; width: 100%; }
+  .r-login input { flex: 1 1 16rem; width: auto; }
+  .r-file textarea { font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; }
+  .r-file textarea:focus, .r-grid input:focus, .r-wide textarea:focus { outline: none; border-color: var(--blue); }
+  .r-dialog { max-width: min(44rem, calc(100vw - 24px)); width: 100%; border: 3px solid var(--blue); border-radius: 14px; background: var(--bg); color: var(--ink); padding: 18px; }
+  .r-dialog::backdrop { background: rgba(20, 24, 50, .55); }
+  .r-dialog h2 { margin-top: 0; }
+  .r-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 10px 14px; font-size: 14px; color: var(--muted); }
+  .r-grid label, .r-wide { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--muted); }
+  .r-wide { margin-top: 10px; }
+  .r-fields { border: 0; padding: 0; margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 6px; font-size: 14px; }
+  .r-fields legend { color: var(--muted); margin-bottom: 4px; }
+  .r-fields label { border: 2px solid var(--line); border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+  .r-fields label:has(input:checked) { border-color: var(--blue); background: var(--blue); color: var(--bg); }
+  .r-fields input { position: absolute; opacity: 0; pointer-events: none; }
+  .r-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .r-reason { display: flex; gap: 6px; width: 100%; margin-top: 6px; }
+  .r-prop { border-top: 2px dotted var(--line); padding: 10px 0; }
+  .r-file { margin-top: 28px; }
+</style>
+
+<script>
+  import yaml from "js-yaml";
+
+  const OWNER = "ashirovazizz";
+  const SPACE = `${OWNER}/space`, POLKA = `${OWNER}/polka`, M = `${OWNER}/masterskaya`;
+  // как в polka/tools/build.py — Полка примет только такие записи
+  const FIELDS = ["техника и интернет", "образование и университет", "труд и экономика", "город и архитектура", "звук и музыка", "искусство и образ", "экология", "наука и знание", "общество и политика"];
+  const ACCESS = ["public-domain", "open-license", "publisher-free", "author-hosted"];
+  const ACCESS_RU: Record<string, string> = { "public-domain": "общественное достояние", "open-license": "открытая лицензия", "publisher-free": "бесплатно у издателя", "author-hosted": "у автора или наследников" };
+  const BANNED = ["libgen", "sci-hub", "z-lib", "annas-archive", "aaaaarg", "scribd.com", "vk.com/doc"];
+  const STATUS: Record<string, string> = { take: "беру", draft: "пишу", posted: "опубликовал", polka: "в Полке", skip: "не моё", library: "в библиотеку" };
+
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const store = {
+    get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } },
+    set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} },
+    del: (k: string) => { try { localStorage.removeItem(k); } catch {} },
+  };
+  const enc = (s: string) => { let bin = ""; for (const b of new TextEncoder().encode(s)) bin += String.fromCharCode(b); return btoa(bin); };
+  const dec = (b64: string) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+  const msg = (t: string) => { $("r-msg").textContent = t; };
+
+  // ---- GitHub ----
+  let token = store.get("gh-token") ?? "";
+  const hdr = () => ({ Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" });
+  const url = (repo: string, path: string) => `https://api.github.com/repos/${repo}/contents/${path.split("/").map(encodeURIComponent).join("/")}`;
+  class GhError extends Error { constructor(public status: number, text: string) { super(text); } }
+  async function read(repo: string, path: string): Promise<{ text: string; sha: string } | null> {
+    const r = await fetch(url(repo, path) + "?ref=main", { headers: hdr(), cache: "no-store" });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new GhError(r.status, `GitHub ответил ${r.status}`);
+    const j = await r.json();
+    return { text: dec(j.content), sha: j.sha };
+  }
+  async function list(repo: string, dir: string): Promise<string[]> {
+    const r = await fetch(url(repo, dir) + "?ref=main", { headers: hdr(), cache: "no-store" });
+    if (r.status === 404) return [];
+    if (!r.ok) throw new GhError(r.status, `GitHub ответил ${r.status}`);
+    return (await r.json()).filter((f: any) => f.type === "file").map((f: any) => f.name as string);
+  }
+  async function write(repo: string, path: string, text: string, message: string, sha?: string) {
+    const r = await fetch(url(repo, path), { method: "PUT", headers: { ...hdr(), "Content-Type": "application/json" }, body: JSON.stringify({ message, content: enc(text), branch: "main", ...(sha ? { sha } : {}) }) });
+    if (!r.ok) throw new GhError(r.status, r.status === 409 || r.status === 422 ? "файл успели изменить — попробуйте ещё раз" : r.status === 403 || r.status === 404 ? "у ключа нет права записи в этот репозиторий" : `GitHub ответил ${r.status}`);
+    return (await r.json()).content.sha as string;
+  }
+  // правка YAML-списка с повтором, если файл успели поменять (задача или другая вкладка)
+  async function editList(repo: string, path: string, head: string, change: (a: any[]) => void, message: string) {
+    for (let i = 0; i < 2; i++) {
+      const f = await read(repo, path);
+      const arr = ((f && yaml.load(f.text)) as any[]) || [];
+      change(arr);
+      const header = f ? (f.text.match(/^(?:#.*\n)*/)?.[0] ?? "") : head; // комментарии в начале файла сохраняем
+      try { await write(repo, path, header + (arr.length ? yaml.dump(arr, { lineWidth: -1 }) : "[]\n"), message, f?.sha); return arr; }
+      catch (e) { if (i || !(e instanceof GhError) || (e.status !== 409 && e.status !== 422)) throw e; }
+    }
+    return [];
+  }
+
+  // ---- DOM ----
+  type Kid = Node | string | null | undefined | false;
+  function h(tag: string, attrs: Record<string, any> = {}, ...kids: Kid[]) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "href") { const u = safe(v); if (u) { el.setAttribute("href", u); if (/^https?:/.test(u)) { el.setAttribute("target", "_blank"); el.setAttribute("rel", "noopener"); } } }
+      else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, String(v));
+    }
+    for (const c of kids) if (c != null && c !== false) el.append(c);
+    return el;
+  }
+  // append/replaceChildren печатают undefined как текст — пустые части отбрасываем
+  const ok = (k: Kid[]) => k.filter((x): x is Node | string => x != null && x !== false) as (Node | string)[];
+  const add = (el: Element, ...k: Kid[]) => el.append(...ok(k));
+  const put = (el: Element, ...k: Kid[]) => el.replaceChildren(...ok(k));
+  const safe = (u: string) => (/^(https?:\/\/|\/)/.test(String(u)) ? String(u) : null);
+  const str = (x: unknown) => (x == null ? "" : String(x));
+
+  // ---- отметки ----
+  type Mark = { at: string; digest?: string; issue?: string; index?: number; status: string; title?: string; topic?: string; url?: string; reason?: string; source?: string };
+  let marks: Mark[] = [];
+  const MARKS = "radar/marks.yml";
+  const MARKS_HEAD = "# Отметки автора по находкам Радара.\n# Подборки: take — беру, draft — пишу, posted — опубликовал, polka — в Полке, skip — не моё (reason — почему).\n# Выпуски библиотеки: library — в библиотеку, polka — в Полке, skip — не то.\n";
+  const markOf = (key: "digest" | "issue", id: string, i: number) => {
+    let m: Mark | undefined; for (const x of marks) if (x[key] === id && x.index === i) m = x; return m;
+  };
+  async function mark(entry: Omit<Mark, "at">) {
+    const e = { at: new Date().toISOString(), ...entry };
+    marks = await editList(M, MARKS, MARKS_HEAD, (a) => a.push(e), `Радар: отметка «${STATUS[e.status] ?? e.status}»${e.title ? ` — ${e.title.slice(0, 60)}` : ""}`);
+  }
+
+  // ---- подборки ----
+  let digests: string[] = [], issues: string[] = [];
+  const cache = new Map<string, any>();
+  async function loadJSON(path: string) {
+    if (!cache.has(path)) { const f = await read(M, path); cache.set(path, f ? JSON.parse(f.text) : null); }
+    return cache.get(path);
+  }
+  const heat = (n: unknown) => h("span", { class: "r-heat", title: `горячесть ${n}/3` }, "●".repeat(Number(n) || 0) + "○".repeat(Math.max(0, 3 - (Number(n) || 0))));
+
+  function actButtons(key: "digest" | "issue", id: string, i: number, title: string, card: HTMLElement, extra: Kid[]) {
+    const cur = markOf(key, id, i)?.status;
+    card.classList.toggle("is-skip", cur === "skip");
+    const btn = (status: string, label: string) => h("button", {
+      type: "button", "aria-pressed": String(cur === status),
+      onclick: async (ev: Event) => {
+        const b = ev.currentTarget as HTMLButtonElement; b.disabled = true;
+        let reason: string | undefined;
+        if (status === "skip" && cur !== "skip") { reason = prompt("Почему не ваше? Одной фразой — Радар учтёт в следующий раз. Можно пропустить.") ?? undefined; if (reason === undefined) { b.disabled = false; return; } }
+        try { await mark({ [key]: id, index: i, status: cur === status ? "unset" : status, title, ...(reason ? { reason } : {}) }); msg(""); }
+        catch (e) { msg(`Отметка не сохранилась: ${(e as Error).message}.`); }
+        rerender();
+      },
+    }, label);
+    return h("div", { class: "r-acts" }, ...(key === "digest" ? [btn("take", "беру"), btn("posted", "опубликовал"), btn("skip", "не моё")] : [btn("library", "в библиотеку"), btn("skip", "не то")]), h("span", { class: "r-sep" }), ...extra);
+  }
+
+  function startText(pre: { title: string; desc?: string; body: string }, after?: () => Promise<void>) {
+    return async () => {
+      const prev = store.get("write:new");
+      if (prev) { try { const p = JSON.parse(prev); if ((p.title || p.body) && !confirm(`В редакторе есть несохранённый новый текст «${p.title || "без названия"}». Заменить его заготовкой?`)) return; } catch {} }
+      store.set("write:prefill", JSON.stringify({ title: pre.title, desc: pre.desc ?? "", body: pre.body, stage: "росток", draft: true }));
+      try { await after?.(); } catch {}
+      location.href = "/write/?new=1&prefill=1";
+    };
+  }
+  const srcList = (src: any[]) => (src || []).filter((s) => safe(s?.url)).map((s) => `- [${str(s.title) || s.url}](${s.url})`).join("\n");
+
+  function copyBtn(label: string, text: () => string) {
+    return h("button", { type: "button", onclick: async (ev: Event) => {
+      const b = ev.currentTarget as HTMLButtonElement;
+      try { await navigator.clipboard.writeText(text()); b.textContent = "скопировано"; } catch { b.textContent = "не вышло"; }
+      setTimeout(() => (b.textContent = label), 1600);
+    } }, label);
+  }
+
+  function digestItem(id: string, it: any, i: number) {
+    const card = h("article", { class: "r-card" });
+    const src = (it.sources || it.coveredBy || []) as any[];
+    const first = src.find((s) => safe(s?.url));
+    const post = () => [str(it.hook), str(it.whyNow), str(it.angle), first ? first.url : ""].filter(Boolean).join("\n\n");
+    add(card, 
+      h("h3", {}, str(it.title)),
+      h("p", { class: "meta" }, heat(it.heat), " ", [it.topic, it.format].filter(Boolean).map(str).join(" · ")),
+      it.whyNow && h("p", {}, str(it.whyNow)),
+      it.angle && h("p", {}, h("span", { class: "r-label" }, "угол: "), str(it.angle)),
+      it.reactIdea && h("p", {}, h("span", { class: "r-label" }, "свой ход: "), str(it.reactIdea)),
+      it.hook && h("blockquote", { class: "r-hook" }, str(it.hook)),
+      src.length > 0 && h("ul", { class: "r-src" }, ...src.filter((s) => safe(s?.url)).map((s) => h("li", {}, h("a", { href: s.url }, str(s.title) || s.url)))),
+      it.ruCheck && h("details", {}, h("summary", {}, "проверка новизны"), h("p", {}, str(it.ruCheck))),
+    );
+    add(card, actButtons("digest", id, i, str(it.title), card, [
+      h("button", { type: "button", onclick: startText({
+        title: str(it.title), desc: str(it.whyNow).split(/(?<=[.!?])\s/)[0],
+        body: `${str(it.hook)}\n\n\n\n---\n\n**Бриф из Радара — удалите перед публикацией**\n\n- Что случилось: ${str(it.whyNow)}\n- Угол: ${str(it.angle)}\n- Проверка новизны: ${str(it.ruCheck)}\n\nИсточники:\n\n${srcList(src)}\n`,
+      }, () => mark({ digest: id, index: i, status: "draft", title: str(it.title) })) }, "написать текст"),
+      copyBtn("текст для канала", post),
+      first && h("button", { type: "button", onclick: () => openPolka({ title: str(it.title), url: first.url, lang: /\.ru\b/.test(first.url) ? "ru" : "en", note: str(it.whyNow).split(/(?<=[.!?])\s+/).slice(0, 2).join(" ") }, { digest: id, index: i, title: str(it.title) }) }, "в Полку"),
+    ]));
+    return card;
+  }
+
+  async function showDigest(id: string) {
+    const body = $("r-dbody"); put(body, h("p", { class: "meta" }, "загружаю…"));
+    const d = await loadJSON(`radar/digests/${id}.json`);
+    if (!d) { put(body, h("p", {}, "Подборка не открылась.")); return; }
+    const items = (d.items || []) as any[];
+    const firsts = items.map((it, i) => [it, i] as const).filter(([it]) => it.type === "first");
+    const pulse = items.map((it, i) => [it, i] as const).filter(([it]) => it.type === "pulse");
+    put(body, 
+      d.summary && h("p", { class: "r-summary" }, str(d.summary)),
+      d.request && h("p", { class: "meta" }, `учтено пожелание: ${str(d.request)}`),
+      firsts.length > 0 && h("h2", {}, "первыми на русском"),
+      ...firsts.map(([it, i]) => digestItem(id, it, i)),
+      (d.world || []).length > 0 && h("h2", {}, "мир за неделю"),
+      (d.world || []).length > 0 && h("ul", { class: "r-world" }, ...(d.world as any[]).map((w) => h("li", {}, h("b", {}, str(w.region)), " — ", str(w.text), " ", safe(w.url) ? h("a", { href: w.url }, str(w.source) || "источник") : str(w.source)))),
+      pulse.length > 0 && h("h2", {}, "уже обсуждают в рунете"),
+      ...pulse.map(([it, i]) => digestItem(id, it, i)),
+    );
+    const n = firsts.filter(([, i]) => markOf("digest", id, i)?.status && markOf("digest", id, i)?.status !== "unset").length;
+    $("r-dstate").textContent = `${d.createdAt ? new Date(d.createdAt).toLocaleDateString("ru-RU", { day: "numeric", month: "long" }) : ""}${firsts.length ? ` · разобрано ${n} из ${firsts.length}` : ""}`;
+  }
+
+  // ---- выпуски ----
+  function issueCard(id: string, c: any, i: number) {
+    const card = h("article", { class: "r-card" });
+    const meta = [(c.authors || []).join(", "), c.venue, c.year, c.type, c.lang].filter(Boolean).map(str).join(" · ");
+    add(card, 
+      h("h3", {}, safe(c.url) ? h("a", { href: c.url }, str(c.title)) : str(c.title)),
+      h("p", { class: "meta" }, meta, c.access ? ` · ${ACCESS_RU[c.access] ?? c.access}${c.license ? `, ${c.license}` : ""}` : ""),
+      c.thesis && h("p", {}, h("span", { class: "r-label" }, "тезис: "), str(c.thesis)),
+      c.annotation && h("p", {}, str(c.annotation)),
+      h("details", {}, h("summary", {}, "разбор"),
+        ...([["на чём держится", c.grounding], ["разговор", c.conversation], ["что нового", c.novelty], ["пределы", c.limits], ["цитировать для", c.useAs?.source], ["что из него вырастает", c.useAs?.project], ["библиография", c.useAs?.bibliography]] as const)
+          .filter(([, v]) => v).map(([k, v]) => h("p", {}, h("span", { class: "r-label" }, `${k}: `), str(v))),
+        c.quote?.text && h("blockquote", { class: "r-hook" }, str(c.quote.text), c.quote.where ? ` (${str(c.quote.where)})` : "")),
+    );
+    add(card, actButtons("issue", id, i, str(c.title), card, [
+      h("button", { type: "button", onclick: () => openPolka({
+        title: str(c.title), url: str(c.url), authors: (c.authors || []).join(", "), year: str(c.year).match(/\d{4}/)?.[0] ?? "", lang: str(c.lang),
+        kind: c.type === "проект" ? "проект" : "текст", access: ACCESS.includes(c.access) ? c.access : "", license: str(c.license), fields: (c.fields || []).filter((f: string) => FIELDS.includes(f)), note: str(c.thesis || c.annotation),
+      }, { issue: id, index: i, title: str(c.title), url: str(c.url) }) }, "в Полку"),
+      h("button", { type: "button", onclick: startText({ title: str(c.title), body: `\n\n---\n\n**Из выпуска Радара — удалите перед публикацией**\n\n- Тезис: ${str(c.thesis)}\n- Что нового: ${str(c.novelty)}\n- Пределы: ${str(c.limits)}\n- Что из него вырастает: ${str(c.useAs?.project)}\n\n[${str(c.title)}](${str(c.url)})\n` }) }, "написать текст"),
+    ]));
+    return card;
+  }
+
+  // выпуск → Markdown для сайта (черновик в src/content/issues/<воскресенье>.md)
+  function issueMarkdown(d: any) {
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(str(d.sunday)) ? str(d.sunday) : new Date().toISOString().slice(0, 10);
+    const fm = { title: str(d.title) || "тексты недели", date: new Date(`${date}T12:00:00Z`), description: str(d.intro).split(/(?<=[.!?])\s/)[0], draft: true };
+    const cards = (d.cards || []).map((c: any) => {
+      const who = [(c.authors || []).join(", "), c.venue, c.year].filter(Boolean).map(str).join(", ");
+      const lic = c.license ? `${ACCESS_RU[c.access] ?? ""}, ${c.license}`.replace(/^, /, "") : ACCESS_RU[c.access] ?? "";
+      return [`## [${str(c.title)}](${str(c.url)})`, "", `${who}${c.type ? ` · ${str(c.type)}` : ""}${lic ? ` · _${lic}_` : ""}`, "", str(c.annotation), ...(c.quote?.text ? ["", `> ${str(c.quote.text)}${c.quote.where ? ` (${str(c.quote.where)})` : ""}`] : [])].join("\n");
+    });
+    return { date, text: `---\n${yaml.dump(fm, { lineWidth: -1 })}---\n\n${str(d.intro)}\n\n${cards.join("\n\n")}\n` };
+  }
+
+  async function showIssue(id: string) {
+    const body = $("r-ibody"); put(body, h("p", { class: "meta" }, "загружаю…"));
+    const d = await loadJSON(`radar/issues/${id}.json`);
+    if (!d) { put(body, h("p", {}, "Выпуск не открылся.")); return; }
+    const pub = h("button", { class: "r-btn", type: "button", onclick: async () => {
+      pub.setAttribute("disabled", "");
+      try {
+        const { date, text } = issueMarkdown(d);
+        const path = `src/content/issues/${date}.md`;
+        if (await read(SPACE, path)) { location.href = `/write/?file=${encodeURIComponent(path)}`; return; }
+        await write(SPACE, path, text, `Новый выпуск: ${date} (черновик из Радара)`);
+        location.href = `/write/?file=${encodeURIComponent(path)}`;
+      } catch (e) { msg(`Выпуск не сохранился: ${(e as Error).message}.`); pub.removeAttribute("disabled"); }
+    } }, "опубликовать выпуск на сайте");
+    put(body, 
+      h("h2", {}, str(d.title)),
+      d.intro && h("p", { class: "r-summary" }, str(d.intro)),
+      h("p", {}, pub, " ", h("span", { class: "meta" }, "создаст черновик выпуска на сайте и откроет его в редакторе")),
+      ...(d.cards || []).map((c: any, i: number) => issueCard(id, c, i)),
+    );
+  }
+
+  // ---- Полка ----
+  type PolkaPre = { title: string; url: string; authors?: string; year?: string; lang?: string; kind?: string; access?: string; license?: string; fields?: string[]; note?: string };
+  let polkaFor: Omit<Mark, "at" | "status"> | null = null;
+  const translit = (s: string) => s.toLowerCase().replace(/[а-яё]/g, (c) => ({ а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "e", ж: "zh", з: "z", и: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "h", ц: "ts", ч: "ch", ш: "sh", щ: "sch", ъ: "", ы: "y", ь: "", э: "e", ю: "yu", я: "ya" } as any)[c] ?? c);
+  const slug = (authors: string, title: string) => translit(`${authors.split(",")[0].trim().split(/\s+/).pop() ?? ""} ${title}`).replace(/[^a-z0-9]+/g, "-").split("-").filter(Boolean).slice(0, 5).join("-");
+  function openPolka(pre: PolkaPre, forMark: Omit<Mark, "at" | "status">) {
+    polkaFor = forMark;
+    const f = $<HTMLFormElement>("r-pform");
+    const set = (n: string, v: string) => ((f.elements.namedItem(n) as HTMLInputElement).value = v);
+    set("title", pre.title); set("url", pre.url); set("authors", pre.authors ?? ""); set("year", pre.year ?? ""); set("lang", pre.lang || "en");
+    set("kind", pre.kind ?? "текст"); set("access", pre.access ?? ""); set("license", pre.license ?? ""); set("note", pre.note ?? ""); set("id", slug(pre.authors ?? "", pre.title));
+    f.querySelectorAll<HTMLInputElement>(".r-fields input").forEach((c) => (c.checked = (pre.fields ?? []).includes(c.value)));
+    $("r-pmsg").textContent = "";
+    $<HTMLDialogElement>("r-polka").showModal();
+  }
+  $("r-pform").querySelector(".r-fields")!.append(...FIELDS.map((fl) => h("label", {}, h("input", { type: "checkbox", value: fl }), fl)));
+  $("r-pform").addEventListener("submit", async (ev) => {
+    const sub = (ev as SubmitEvent).submitter as HTMLButtonElement | null;
+    if (sub?.value !== "save") return;
+    ev.preventDefault();
+    const f = ev.target as HTMLFormElement, v = (n: string) => ((f.elements.namedItem(n) as HTMLInputElement).value || "").trim();
+    const fields = [...f.querySelectorAll<HTMLInputElement>(".r-fields input:checked")].map((c) => c.value);
+    const entry: Record<string, unknown> = { id: v("id"), kind: v("kind"), title: v("title"), ...(v("authors") ? { authors: v("authors").split(",").map((a) => a.trim()).filter(Boolean) } : {}),
+      ...(v("year") ? { year: /^\d+$/.test(v("year")) ? Number(v("year")) : v("year") } : {}), lang: v("lang"), url: v("url"), access: v("access"), ...(v("license") ? { license: v("license") } : {}), fields, note: v("note") };
+    const bad = !/^https?:\/\//.test(v("url")) ? "Ссылка должна начинаться с https://."
+      : BANNED.some((b) => v("url").toLowerCase().includes(b)) ? "Теневые библиотеки и чужие загрузки Полка не принимает."
+      : !ACCESS.includes(v("access")) ? "Выберите основание доступа: без него текст на полку не попадёт."
+      : v("access") === "open-license" && !v("license") ? "Для открытой лицензии укажите какую (например, CC BY 4.0)."
+      : fields.length < 1 || fields.length > 3 ? "Отметьте от одной до трёх областей."
+      : !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(v("id")) ? "id: латиница, цифры и дефис." : "";
+    if (bad) { $("r-pmsg").textContent = bad; return; }
+    const btn = $<HTMLButtonElement>("r-psave"); btn.disabled = true; $("r-pmsg").textContent = "сохраняю в Полку…";
+    try {
+      for (let i = 0; i < 2; i++) {
+        const file = await read(POLKA, "data/polka.yml");
+        if (!file) throw new Error("не нашёл data/polka.yml в Полке");
+        const items = (yaml.load(file.text) as any[]) || [];
+        const norm = (u: string) => u.replace(/\/+$/, "").toLowerCase();
+        if (items.some((x) => norm(str(x.url)) === norm(v("url")))) { $("r-pmsg").textContent = "Этот текст уже на полке."; btn.disabled = false; return; }
+        if (items.some((x) => x.id === entry.id)) { $("r-pmsg").textContent = "Такой id уже есть — поменяйте его."; btn.disabled = false; return; }
+        const text = file.text.replace(/\s*$/, "\n\n") + yaml.dump([entry], { lineWidth: -1, flowLevel: 2 });
+        try { await write(POLKA, "data/polka.yml", text, `Полка: ${str(entry.title).slice(0, 70)} (из Радара)`, file.sha); break; }
+        catch (e) { if (i || !(e instanceof GhError) || (e.status !== 409 && e.status !== 422)) throw e; }
+      }
+      if (polkaFor) await mark({ ...polkaFor, status: "polka", url: v("url") }).catch(() => {});
+      $<HTMLDialogElement>("r-polka").close();
+      msg(`«${v("title")}» на полке — в библиотеке сайта появится через пару минут.`);
+      rerender();
+    } catch (e) { $("r-pmsg").textContent = `Не сохранилось: ${(e as Error).message}.`; }
+    finally { btn.disabled = false; }
+  });
+
+  // ---- настройки ----
+  async function showSettings() {
+    const st = await read(M, "radar/state.yml").catch(() => null);
+    const s = st ? (yaml.load(st.text) as any) : null;
+    const when = (x: any) => (x?.lastRunAt ? new Date(x.lastRunAt).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "—");
+    $("r-state").textContent = s ? `Подборка: ${when(s.digest)} — ${str(s.digest?.lastRunNote)}. Выпуск: ${when(s.library)} — ${str(s.library?.lastRunNote)}.${(s.digest?.unreadable || []).length ? ` Не прочитались: ${s.digest.unreadable.map((u: any) => u.url).join(", ")}.` : ""}` : "";
+    for (const box of document.querySelectorAll<HTMLElement>(".r-file")) {
+      const path = box.dataset.file!, ta = box.querySelector("textarea")!, out = box.querySelector("[role=status]")!, btn = box.querySelector("button")!;
+      const f = await read(M, path).catch(() => null);
+      ta.value = f?.text ?? ""; let sha = f?.sha;
+      btn.onclick = async () => {
+        if (box.dataset.yaml) {
+          try {
+            const arr = yaml.load(ta.value);
+            if (!Array.isArray(arr)) throw new Error("ожидается список");
+            if (box.dataset.yaml === "topics" && arr.some((t: any) => !t?.title)) throw new Error("у каждой темы нужен title");
+            if (box.dataset.yaml === "sources" && arr.some((t: any) => !t?.url || !t?.kind)) throw new Error("у каждого источника нужны url и kind");
+          } catch (e) { out.textContent = `Не сохранено: ${(e as Error).message}.`; return; }
+        }
+        btn.disabled = true; out.textContent = "сохраняю…";
+        try { sha = await write(M, path, ta.value.replace(/\s*$/, "\n"), `Радар: правка ${path.split("/").pop()}`, sha); out.textContent = "сохранено"; }
+        catch (e) { out.textContent = `Не сохранено: ${(e as Error).message}. Обновите страницу.`; }
+        finally { btn.disabled = false; }
+      };
+    }
+    // предложения новых источников от самообучения
+    const pf = await read(M, "radar/proposals.yml").catch(() => null);
+    const props = ((pf && yaml.load(pf.text)) as any[]) || [];
+    const box = $("r-proposals");
+    put(box, ...(props.length ? [h("h2", {}, "Радар предлагает источники"), ...props.map((p, i) => h("div", { class: "r-prop" },
+      h("p", {}, safe(p.url) ? h("a", { href: p.url }, str(p.url)) : str(p.url), ` · ${str(p.kind)}`), p.note && h("p", {}, str(p.note)), p.why && h("p", { class: "meta" }, `почему: ${str(p.why)}`),
+      h("div", { class: "r-acts" },
+        h("button", { type: "button", onclick: () => decide(i, true) }, "добавить"),
+        h("button", { type: "button", onclick: () => decide(i, false) }, "не надо"))))] : []));
+    async function decide(i: number, ok: boolean) {
+      const p = props[i]; msg("сохраняю…");
+      try {
+        if (ok) await editList(M, "radar/sources.yml", "", (a) => { if (!a.some((s) => s.url === p.url)) a.push({ url: p.url, kind: p.kind || "Сайт", note: str(p.note), added: new Date().toISOString().slice(0, 10) }); }, `Радар: новый источник ${p.url}`);
+        await editList(M, "radar/proposals.yml", "# Предложения новых источников от самообучения. Автор принимает или отклоняет их на /radar/.\n", (a) => { const j = a.findIndex((x) => x.url === p.url); if (j >= 0) a.splice(j, 1); }, `Радар: ${ok ? "принят" : "отклонён"} источник ${p.url}`);
+        if (!ok) await mark({ source: p.url, status: "skip", title: str(p.note) });
+        msg(ok ? "Источник добавлен." : "Отклонено — Радар больше не будет его предлагать.");
+      } catch (e) { msg(`Не сохранилось: ${(e as Error).message}.`); }
+      showSettings();
+    }
+  }
+
+  // ---- вкладки и запуск ----
+  let tab = store.get("radar:tab") || "digest";
+  function rerender() { if (tab === "digest" && digests.length) showDigest($<HTMLSelectElement>("r-dsel").value); if (tab === "issue" && issues.length) showIssue($<HTMLSelectElement>("r-isel").value); }
+  function setTab(t: string) {
+    tab = t; store.set("radar:tab", t);
+    document.querySelectorAll<HTMLElement>("[data-pane]").forEach((p) => (p.hidden = p.dataset.pane !== t));
+    document.querySelectorAll(".r-tabs button").forEach((b) => b.setAttribute("aria-pressed", String((b as HTMLElement).dataset.tab === t)));
+    if (t === "settings") showSettings().catch((e) => msg(`Настройки не открылись: ${(e as Error).message}.`)); else rerender();
+  }
+  document.querySelectorAll<HTMLButtonElement>(".r-tabs button").forEach((b) => (b.onclick = () => setTab(b.dataset.tab!)));
+  const fillSel = (sel: HTMLSelectElement, names: string[], label: (s: string) => string) => sel.replaceChildren(...names.map((n) => h("option", { value: n }, label(n))));
+  const dLabel = (n: string) => { const [y, m, d, k] = n.split("-"); return `${new Date(`${y}-${m}-${d}T12:00:00Z`).toLocaleDateString("ru-RU", { day: "numeric", month: "long" })}${k ? ` (${k})` : ""}`; };
+
+  async function start() {
+    $("r-login").hidden = !!token; $("r-noaccess").hidden = true; $("r-app").hidden = true;
+    if (!token) return;
+    try {
+      const r = await fetch(`https://api.github.com/repos/${M}`, { headers: hdr() });
+      if (r.status === 401) { store.del("gh-token"); token = ""; $("r-login").hidden = false; $("r-login-msg").textContent = "Ключ больше не действует. Создайте новый и войдите."; return; }
+      if (!r.ok) { $("r-noaccess").hidden = false; return; }
+      $("r-app").hidden = false; msg("загружаю…");
+      const [dn, inames, mk] = await Promise.all([list(M, "radar/digests"), list(M, "radar/issues"), read(M, MARKS)]);
+      marks = ((mk && yaml.load(mk.text)) as Mark[]) || [];
+      digests = dn.filter((n) => n.endsWith(".json")).map((n) => n.slice(0, -5)).sort().reverse();
+      issues = inames.filter((n) => n.endsWith(".json")).map((n) => n.slice(0, -5)).sort().reverse();
+      fillSel($<HTMLSelectElement>("r-dsel"), digests, dLabel); fillSel($<HTMLSelectElement>("r-isel"), issues, dLabel);
+      $("r-dsel").onchange = rerender; $("r-isel").onchange = rerender;
+      if (!digests.length) put($("r-dbody"), h("p", {}, "Подборок пока нет — первая придёт после ближайшего прогона."));
+      if (!issues.length) put($("r-ibody"), h("p", {}, "Выпусков пока нет — их собирает задача по субботам."));
+      msg(""); setTab(tab);
+    } catch { msg("Нет связи с GitHub. Проверьте интернет и обновите страницу."); }
+  }
+  $("r-login-form").addEventListener("submit", (e) => { e.preventDefault(); token = (($("r-token") as HTMLInputElement).value || "").trim(); store.set("gh-token", token); start(); });
+  $("r-retry").addEventListener("click", start);
+  start();
+</script>

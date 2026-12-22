@@ -1,3 +1,4 @@
 User-agent: *
 Disallow: /lab/
 Disallow: /write/
+Disallow: /radar/

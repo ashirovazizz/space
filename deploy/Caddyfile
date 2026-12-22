@@ -20,8 +20,3 @@ www.ashirovazizz.space {
 	redir https://ashirovazizz.space{uri} permanent
 }
 
-# Радар — отдельный сервис со своим паролем (deploy/RADAR.md)
-radar.ashirovazizz.space {
-	encode zstd gzip
-	reverse_proxy 127.0.0.1:8090
-}
