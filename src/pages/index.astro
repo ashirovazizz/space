@@ -20,6 +20,7 @@ const SECTIONS = [
     {SECTIONS.map(([href, name, note]) => <a href={href}><span class="riso">{name}</span> <small>{note}</small></a>)}
   </nav>
   <div class="home-text"><Content /></div>
+  <p class="meta"><a class="edit-link" hidden href={`/write/?file=${encodeURIComponent(home!.filePath!)}`}>править главную</a></p>
   <!-- фото — в две краски сайта: тени синие, середина розовая, свет — бумага -->
   <svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="riso" color-interpolation-filters="sRGB">
     <feColorMatrix type="saturate" values="0" />

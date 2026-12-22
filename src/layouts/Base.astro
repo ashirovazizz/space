@@ -75,5 +75,9 @@ const ymd = (d: Date) => d.toISOString().slice(0, 10);
       <a href="https://github.com/ashirovazizz/polka">открытая полка</a> · <a href="/write/">редактор</a>
     </footer>}
   </div>
+  <script is:inline>
+    // ссылки «править» видно только в браузере, где уже вошли в редактор
+    try { if (localStorage.getItem("gh-token")) document.querySelectorAll(".edit-link").forEach((a) => (a.hidden = false)); } catch {}
+  </script>
 </body>
 </html>

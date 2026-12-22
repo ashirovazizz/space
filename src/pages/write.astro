@@ -1,11 +1,15 @@
 ---
-// Редактор текстов прямо на сайте. Сохраняет в GitHub (ashirovazizz/space) ключом из браузера;
-// сервер подхватывает коммит таймером и пересобирает сайт.
-import { getCollection } from "astro:content";
+// Редактор прямо на сайте: тексты, понятия и главная. Сохраняет в GitHub (ashirovazizz/space)
+// ключом из браузера; сервер подхватывает коммит таймером и пересобирает сайт.
+import { getCollection, getEntry } from "astro:content";
 import Base from "../layouts/Base.astro";
 import { fmtDate } from "../lib";
 
 const posts = (await getCollection("posts")).sort((a, b) => +b.data.date - +a.data.date);
+const concepts = (await getCollection("concepts")).sort((a, b) => a.data.title.localeCompare(b.data.title, "ru"));
+const home = await getEntry("pages", "home");
+const lib = (await getCollection("library")).map((e) => ({ id: e.id, title: e.data.title })).sort((a, b) => a.title.localeCompare(b.title, "ru"));
+const edit = (f?: string) => `/write/?file=${encodeURIComponent(f!)}`;
 ---
 <Base title="редактор" noindex>
   <section id="login" hidden>
@@ -22,40 +26,66 @@ const posts = (await getCollection("posts")).sort((a, b) => +b.data.date - +a.da
 
   <section id="pick" hidden>
     <h1>редактор</h1>
-    <p><a class="w-btn" href="/write/?new=1">новый текст</a></p>
+    <p class="w-new">
+      <a class="w-btn" href="/write/?new=1">новый текст</a>
+      <a class="w-btn w-btn-2" href="/write/?new=concept">новое понятие</a>
+      <a class="w-btn w-btn-2" href={edit(home!.filePath)}>главная страница</a>
+    </p>
     <h2>черновики</h2>
     <p class="meta">Читатели не видят их ни в списках, ни в поиске, ни в RSS. Здесь их можно дописывать сколько угодно, а когда текст готов — снять галочку «черновик» и сохранить.</p>
     <ul class="list" id="list-draft">
       {posts.filter((p) => p.data.draft).map((p) => (
-        <li data-file={p.filePath}><a class="t" data-stage={p.data.stage} href={`/write/?file=${encodeURIComponent(p.filePath!)}`}>{p.data.title}</a><div class="meta">{fmtDate(p.data.date)}</div></li>
+        <li data-file={p.filePath}><a class="t" data-stage={p.data.stage} href={edit(p.filePath)}>{p.data.title}</a><div class="meta">{fmtDate(p.data.date)}</div></li>
       ))}
     </ul>
     <p class="meta" id="none-draft">Черновиков нет. Начните новый текст и поставьте галочку «черновик».</p>
-    <h2>опубликованные</h2>
+    <h2>опубликованные тексты</h2>
     <ul class="list" id="list-pub">
       {posts.filter((p) => !p.data.draft).map((p) => (
-        <li data-file={p.filePath}><a class="t" data-stage={p.data.stage} href={`/write/?file=${encodeURIComponent(p.filePath!)}`}>{p.data.title}</a><div class="meta">{fmtDate(p.data.date)}</div></li>
+        <li data-file={p.filePath}><a class="t" data-stage={p.data.stage} href={edit(p.filePath)}>{p.data.title}</a><div class="meta">{fmtDate(p.data.date)}</div></li>
+      ))}
+    </ul>
+    <h2>понятия</h2>
+    <ul class="list" id="list-concepts">
+      {concepts.map((c) => (
+        <li data-file={c.filePath}><a class="t" data-stage={c.data.stage} href={edit(c.filePath)}>{c.data.title}</a>{c.data.original && <div class="meta">{c.data.original}</div>}</li>
       ))}
     </ul>
     <p class="meta"><button class="w-link" type="button" id="logout">выйти из редактора</button></p>
   </section>
 
   <form id="ed" hidden>
-    <p class="meta"><a href="/write/">← черновики и тексты</a></p>
-    <label class="sr-only" for="title">Заголовок</label>
-    <textarea id="title" class="w-title" rows="1" placeholder="Заголовок" data-stage="вечнозелёное"></textarea>
+    <p class="meta"><a href="/write/">← редактор</a></p>
+    <h1 id="ed-h" hidden>главная страница</h1>
+    <div data-f="title">
+      <label class="sr-only" for="title">Заголовок</label>
+      <textarea id="title" class="w-title" rows="1" placeholder="Заголовок" data-stage="вечнозелёное"></textarea>
+    </div>
 
     <div class="w-meta">
-      <label>адрес <input id="slug" placeholder="o-chem-tekst" autocomplete="off" spellcheck="false"></label>
-      <label>дата <input id="date" type="date"></label>
-      <fieldset class="w-stage">
+      <label data-f="slug">адрес <input id="slug" placeholder="o-chem-tekst" autocomplete="off" spellcheck="false"></label>
+      <label data-f="date">дата <input id="date" type="date"></label>
+      <fieldset class="w-stage" data-f="stage">
         <legend class="sr-only">Стадия</legend>
         <label><input type="radio" name="stage" value="росток"> росток</label>
         <label><input type="radio" name="stage" value="побег"> побег</label>
         <label><input type="radio" name="stage" value="вечнозелёное"> вечнозелёное</label>
       </fieldset>
-      <label class="w-check"><input id="draft" type="checkbox"> черновик: пишу дальше, читателям не показывать</label>
-      <label class="w-wide">подзаголовок для превью и RSS <input id="desc" autocomplete="off"></label>
+      <label class="w-check" data-f="draft"><input id="draft" type="checkbox"> черновик: пишу дальше, читателям не показывать</label>
+      <label class="w-wide" data-f="desc">подзаголовок для превью и RSS <input id="desc" autocomplete="off"></label>
+      <label data-f="original">в оригинале <input id="original" placeholder="conviviality" autocomplete="off"></label>
+      <fieldset class="w-wide w-coined" data-f="coined">
+        <legend>кто ввёл — можно оставить пустым</legend>
+        <label>автор <input id="by" placeholder="Иван Иллич" autocomplete="off"></label>
+        <label>работа <input id="work" placeholder="Tools for Conviviality" autocomplete="off"></label>
+        <label>год <input id="year" inputmode="numeric" placeholder="1973" autocomplete="off" size="5"></label>
+      </fieldset>
+      <div class="w-wide" data-f="related">
+        <label for="rel-add">что читать в библиотеке</label>
+        <ul class="w-chips" id="rel"></ul>
+        <input id="rel-add" list="lib-list" placeholder="начните вводить название из библиотеки" autocomplete="off">
+        <datalist id="lib-list">{lib.map((e) => <option value={e.title} />)}</datalist>
+      </div>
     </div>
 
     <div class="w-tools" role="toolbar" aria-label="Оформление">
@@ -82,9 +112,11 @@ const posts = (await getCollection("posts")).sort((a, b) => +b.data.date - +a.da
       <button id="save" class="w-btn" type="submit">сохранить</button>
     </div>
   </form>
+  <script is:inline type="application/json" id="lib-data" set:html={JSON.stringify(lib)} />
 </Base>
 
 <style>
+  .w-new { display: flex; flex-wrap: wrap; gap: 8px; }
   .w-title { width: 100%; border: 0; border-bottom: 2px dotted var(--line); background: transparent; color: var(--blue); font: 800 clamp(1.9rem, 6vw, 2.6rem)/1.15 var(--display); letter-spacing: -.02em; text-shadow: .035em .03em 0 var(--pink); resize: none; overflow: hidden; padding: 4px 0 10px; margin: 8px 0 18px; }
   .w-title[data-stage="росток"] { font-weight: 250; }
   .w-title[data-stage="побег"] { font-weight: 500; }
@@ -95,7 +127,8 @@ const posts = (await getCollection("posts")).sort((a, b) => +b.data.date - +a.da
   .w-meta input:focus, .w-login input:focus, .w-body:focus { outline: none; border-color: var(--blue); }
   .w-meta input:read-only { color: var(--muted); border-style: dashed; }
   .w-wide { flex-basis: 100%; }
-  .w-wide input { width: 100%; }
+  .w-wide > input { width: 100%; }
+  .w-meta [data-f="desc"] input { width: 100%; }
   .w-stage { border: 0; padding: 0; margin: 0; display: flex; gap: 6px; }
   .w-stage label, .w-check { flex-direction: row !important; align-items: center; cursor: pointer; }
   .w-stage label { border: 2px solid var(--line); border-radius: 999px; padding: 5px 12px; color: var(--ink); }
@@ -103,6 +136,15 @@ const posts = (await getCollection("posts")).sort((a, b) => +b.data.date - +a.da
   .w-stage input { position: absolute; opacity: 0; pointer-events: none; }
   .w-stage label:has(input:focus-visible) { outline: 2px solid var(--pink); outline-offset: 2px; }
   .w-check { gap: 8px !important; color: var(--ink); }
+  .w-coined { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 12px; }
+  .w-coined legend { padding: 0; margin-bottom: 4px; }
+  .w-coined label:nth-child(3) { flex: 1 1 14rem; }
+  .w-coined label:nth-child(3) input { width: 100%; }
+  /* плашки создаёт скрипт, поэтому стили для них — :global */
+  .w-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 6px 0; }
+  .w-chips :global(li) { display: flex; align-items: center; gap: 4px; color: var(--ink); background: color-mix(in srgb, var(--blue) 12%, transparent); border-radius: 999px; padding: 4px 4px 4px 12px; }
+  .w-chips :global(button) { font: 600 16px/1 var(--sans); color: var(--muted); background: none; border: 0; border-radius: 999px; width: 26px; height: 26px; cursor: pointer; }
+  .w-chips :global(button:hover) { color: var(--pink); }
   .w-tools { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; background: var(--bg); border-bottom: 3px solid var(--blue); }
   .w-tools button { font: 500 14px/1 var(--sans); color: var(--ink); background: transparent; border: 2px solid var(--line); border-radius: 999px; padding: 6px 11px; cursor: pointer; }
   .w-tools button:hover { border-color: var(--pink); }
@@ -112,8 +154,9 @@ const posts = (await getCollection("posts")).sort((a, b) => +b.data.date - +a.da
   .w-prev { min-height: 62vh; margin-top: 14px; }
   .w-bar { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 16px; padding: 12px 0; margin-top: 12px; background: var(--bg); border-top: 3px solid var(--blue); }
   .w-bar #msg { margin-right: auto; }
-  .w-btn { display: inline-block; font: 700 16px/1 var(--display); letter-spacing: -.01em; color: #fff; background: var(--blue); border: 0; border-radius: 999px; padding: 12px 20px; cursor: pointer; text-decoration: none; }
-  .w-btn:hover { background: var(--pink); color: #fff; }
+  .w-btn { display: inline-block; font: 700 16px/1 var(--display); letter-spacing: -.01em; color: #fff; background: var(--blue); border: 2px solid var(--blue); border-radius: 999px; padding: 12px 20px; cursor: pointer; text-decoration: none; }
+  .w-btn:hover { background: var(--pink); border-color: var(--pink); color: #fff; }
+  .w-btn-2 { color: var(--blue); background: transparent; }
   .w-btn:disabled { opacity: .5; cursor: wait; }
   .w-login { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .w-login input { flex: 1 1 16rem; }
@@ -126,8 +169,9 @@ const posts = (await getCollection("posts")).sort((a, b) => +b.data.date - +a.da
 
   const REPO = "ashirovazizz/space";
   const API = `https://api.github.com/repos/${REPO}/contents/`;
-  // эти адреса заняты разделами сайта
+  // эти адреса заняты разделами сайта (только для текстов: они живут в корне)
   const RESERVED = /^(blog|library|concepts|questions|constellations|translations|workshop|stages|tools|lab|write|search|admin|robots|images|pagefind|feed|texts|new-post|404)$/;
+  const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
   const $ = <T extends HTMLElement = HTMLInputElement>(id: string) => document.getElementById(id) as T;
   const store = {
     get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } },
@@ -167,69 +211,127 @@ const posts = (await getCollection("posts")).sort((a, b) => +b.data.date - +a.da
   });
   $("logout").addEventListener("click", () => { store.del("gh-token"); location.reload(); });
 
-  // ---- редактор ----
+  // ---- что редактируем ----
+  type Kind = "posts" | "concepts" | "pages";
+  const KINDS: Record<Kind, { dir: string; fields: string[]; placeholder: string; stage: string; url: (slug: string) => string; list: (draft: boolean) => string; msg: [string, string] }> = {
+    posts: { dir: "src/content/posts/", fields: ["title", "slug", "date", "stage", "draft", "desc"], placeholder: "Заголовок", stage: "вечнозелёное", url: (s) => `/${s}/`, list: (d) => (d ? "list-draft" : "list-pub"), msg: ["Новый текст", "Правка"] },
+    concepts: { dir: "src/content/concepts/", fields: ["title", "slug", "stage", "original", "coined", "related"], placeholder: "Понятие", stage: "росток", url: (s) => `/concepts/${s}/`, list: () => "list-concepts", msg: ["Новое понятие", "Правка понятия"] },
+    pages: { dir: "src/content/pages/", fields: [], placeholder: "", stage: "вечнозелёное", url: () => "/", list: () => "", msg: ["Новая страница", "Правка главной"] },
+  };
   const params = new URLSearchParams(location.search);
   let file = params.get("file") ?? "";
+  const kind: Kind = (Object.keys(KINDS) as Kind[]).find((k) => file.startsWith(KINDS[k].dir)) ?? (params.get("new") === "concept" ? "concepts" : "posts");
+  const K = KINDS[kind];
+
   let sha: string | undefined;
   let extra: Record<string, unknown> = {}; // поля, которых нет в форме (from и т. п.), сохраняются как были
   let origDate: Date | undefined;
   let saved = "";
+  let rel: string[] = [];
+  const LIB: { id: string; title: string }[] = JSON.parse($("lib-data").textContent || "[]");
+  const libTitle = (id: string) => LIB.find((e) => e.id === id)?.title ?? id;
   const title = $<HTMLTextAreaElement>("title"), body = $<HTMLTextAreaElement>("body");
-  const draftKey = () => `write:${file || "new"}`;
+  const draftKey = () => `write:${file || (kind === "posts" ? "new" : `new:${kind}`)}`;
   const stageEl = () => document.querySelector<HTMLInputElement>('input[name="stage"]:checked');
   const fitTitle = () => { title.style.height = "auto"; title.style.height = title.scrollHeight + "px"; };
   const ymd = (d: Date) => d.toISOString().slice(0, 10);
+  const v = (id: string) => $(id).value;
 
   function form() {
-    return { title: title.value, slug: $("slug").value.trim(), date: $("date").value, stage: stageEl()?.value ?? "вечнозелёное", draft: $("draft").checked, desc: $("desc").value, body: body.value };
+    return {
+      title: title.value, slug: v("slug").trim(), date: v("date"), stage: stageEl()?.value ?? K.stage, draft: $("draft").checked, desc: v("desc"),
+      original: v("original"), by: v("by"), work: v("work"), year: v("year").trim(), related: [...rel], body: body.value,
+    };
   }
-  function fill(f: ReturnType<typeof form>) {
-    title.value = f.title; $("slug").value = f.slug; $("date").value = f.date; $("draft").checked = f.draft; $("desc").value = f.desc; body.value = f.body;
+  type Form = ReturnType<typeof form>;
+  function fill(f: Form) {
+    title.value = f.title; $("slug").value = f.slug; $("date").value = f.date; $("draft").checked = f.draft; $("desc").value = f.desc;
+    $("original").value = f.original; $("by").value = f.by; $("work").value = f.work; $("year").value = f.year; rel = [...f.related]; drawRel();
+    body.value = f.body;
     document.querySelectorAll<HTMLInputElement>('input[name="stage"]').forEach((r) => (r.checked = r.value === f.stage));
     title.dataset.stage = f.stage; fitTitle();
   }
+  const blank = (): Form => ({ title: "", slug: "", date: ymd(new Date()), stage: kind === "posts" ? "росток" : K.stage, draft: false, desc: "", original: "", by: "", work: "", year: "", related: [], body: "" });
   const dirty = () => JSON.stringify(form()) !== saved;
   function status(text: string) { $("msg").textContent = text; }
+  const changed = () => $("ed").dispatchEvent(new Event("input"));
+
+  // книги из библиотеки — плашки с крестиком
+  function drawRel() {
+    $("rel").replaceChildren(...rel.map((id) => {
+      const li = document.createElement("li"), b = document.createElement("button");
+      li.textContent = libTitle(id);
+      b.type = "button"; b.textContent = "×"; b.setAttribute("aria-label", `убрать «${libTitle(id)}»`);
+      b.onclick = () => { rel = rel.filter((x) => x !== id); drawRel(); changed(); };
+      li.append(b); return li;
+    }));
+  }
+  $("rel-add").addEventListener("change", () => {
+    const e = LIB.find((x) => x.title === v("rel-add").trim());
+    if (e && !rel.includes(e.id)) { rel.push(e.id); drawRel(); changed(); }
+    $("rel-add").value = e ? "" : $("rel-add").value;
+  });
 
   function compose() {
     const f = form();
-    const date = origDate && ymd(origDate) === f.date ? origDate : new Date(`${f.date}T12:00:00Z`);
-    const fm: Record<string, unknown> = { title: f.title.trim(), date, slug: f.slug, ...(f.desc.trim() ? { description: f.desc.trim() } : {}), stage: f.stage, ...(f.draft ? { draft: true } : {}), ...extra };
+    let fm: Record<string, unknown>;
+    if (kind === "posts") {
+      const date = origDate && ymd(origDate) === f.date ? origDate : new Date(`${f.date}T12:00:00Z`);
+      fm = { title: f.title.trim(), date, slug: f.slug, ...(f.desc.trim() ? { description: f.desc.trim() } : {}), stage: f.stage, ...(f.draft ? { draft: true } : {}), ...extra };
+    } else if (kind === "concepts") {
+      fm = { slug: f.slug, title: f.title.trim(), ...(f.original.trim() ? { original: f.original.trim() } : {}),
+        ...(f.by.trim() ? { coined: { by: f.by.trim(), work: f.work.trim(), year: Number(f.year) } } : {}),
+        ...(f.related.length ? { related: f.related } : {}), stage: f.stage, ...extra };
+    } else fm = { title: f.title.trim() || "азиз аширов", ...extra };
     return `---\n${yaml.dump(fm, { lineWidth: -1 })}---\n\n${f.body.replace(/\s+$/, "")}\n`;
+  }
+  // что не так с формой — или пустая строка
+  function problem(f: Form): string {
+    if (kind === "pages") return "";
+    if (!f.title.trim()) return "Нужен заголовок.";
+    if (!SLUG.test(f.slug) || (kind === "posts" && RESERVED.test(f.slug))) return "Адрес: латиница, цифры и дефис, например o-chem-tekst." + (kind === "posts" ? " Имена разделов заняты." : "");
+    if (kind === "posts" && !f.date) return "Нужна дата.";
+    if (kind === "concepts" && (f.by.trim() || f.work.trim() || f.year) && !(f.by.trim() && f.work.trim() && /^\d{1,4}$/.test(f.year))) return "Кто ввёл: заполните автора, работу и год (цифрами) — или оставьте все три пустыми.";
+    return "";
   }
 
   async function openFile() {
     $("ed").hidden = false;
-    if (!file) {
-      fill({ title: "", slug: "", date: ymd(new Date()), stage: "росток", draft: false, desc: "", body: "" });
-    } else {
+    document.querySelectorAll<HTMLElement>("#ed [data-f]").forEach((el) => (el.hidden = !K.fields.includes(el.dataset.f!)));
+    $("ed-h").hidden = kind !== "pages";
+    title.placeholder = K.placeholder;
+    if (!file) fill(blank());
+    else {
       status("загружаю…");
       const r = await gh(file).catch(() => null);
       if (!r?.ok) {
-        const why = !r ? "Нет связи с GitHub. Проверьте интернет и обновите страницу." : r.status === 404 ? "Этого текста нет в репозитории: возможно, его переименовали или удалили." : r.status === 401 ? "Ключ больше не действует. Выйдите из редактора и войдите с новым ключом." : `GitHub ответил ошибкой ${r.status}. Обновите страницу.`;
-        $("ed").innerHTML = `<h1>не открылось</h1><p>${why}</p><p><a href="/write/">← черновики и тексты</a></p>`;
+        const why = !r ? "Нет связи с GitHub. Проверьте интернет и обновите страницу." : r.status === 404 ? "Этого файла нет в репозитории: возможно, его переименовали или удалили." : r.status === 401 ? "Ключ больше не действует. Выйдите из редактора и войдите с новым ключом." : `GitHub ответил ошибкой ${r.status}. Обновите страницу.`;
+        $("ed").innerHTML = `<h1>не открылось</h1><p>${why}</p><p><a href="/write/">← редактор</a></p>`;
         return;
       }
       const j = await r.json(); sha = j.sha;
       const raw = dec(j.content);
       const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
       const data = (m ? yaml.load(m[1]) : {}) as Record<string, any>;
-      const { title: t = "", date, slug = "", description = "", stage = "вечнозелёное", draft = false, ...rest } = data;
+      const { title: t = "", date, slug, description = "", stage = K.stage, draft = false, original = "", coined, related = [], ...rest } = data;
       extra = rest; origDate = date ? new Date(date) : undefined;
-      fill({ title: t, slug: String(slug), date: origDate ? ymd(origDate) : ymd(new Date()), stage, draft, desc: description, body: (m ? raw.slice(m[0].length) : raw).replace(/^\n+/, "") });
-      $("slug").readOnly = true; $("slug").title = "Адрес опубликованного текста не меняется, чтобы не сломать ссылки";
-      showOpen(String(slug));
+      const s = String(slug ?? file.split("/").pop()!.replace(/\.md$/, ""));
+      fill({ title: t, slug: s, date: origDate ? ymd(origDate) : ymd(new Date()), stage, draft, desc: description, original,
+        by: coined?.by ?? "", work: coined?.work ?? "", year: coined?.year ? String(coined.year) : "", related: related.map(String),
+        body: (m ? raw.slice(m[0].length) : raw).replace(/^\n+/, "") });
+      $("slug").readOnly = true; $("slug").title = "Адрес опубликованного не меняется, чтобы не сломать ссылки";
+      showOpen(K.url(s));
       status("");
     }
     saved = JSON.stringify(form());
     // несохранённое с прошлого раза
     const local = store.get(draftKey());
     if (local && local !== saved) {
-      const f = JSON.parse(local);
-      if (confirm("В этом браузере остался несохранённый вариант этого текста. Открыть его?")) fill(f); else store.del(draftKey());
+      const f = { ...blank(), ...JSON.parse(local) };
+      if (confirm("В этом браузере остался несохранённый вариант. Открыть его?")) fill(f); else store.del(draftKey());
     }
   }
-  function showOpen(slug: string) { const a = $<HTMLAnchorElement>("open"); a.href = `/${slug}/`; a.hidden = !slug; }
+  function showOpen(url: string) { const a = $<HTMLAnchorElement>("open"); a.href = url; a.hidden = false; }
 
   let t: number | undefined;
   $("ed").addEventListener("input", () => {
@@ -242,25 +344,24 @@ const posts = (await getCollection("posts")).sort((a, b) => +b.data.date - +a.da
   $("ed").addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = form();
-    if (!f.title.trim()) { status("Нужен заголовок."); title.focus(); return; }
-    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(f.slug) || RESERVED.test(f.slug)) { status("Адрес: латиница, цифры и дефис, например o-chem-tekst. Имена разделов заняты."); $("slug").focus(); return; }
-    if (!f.date) { status("Нужна дата."); return; }
+    const bad = problem(f);
+    if (bad) { status(bad); return; }
     const btn = $<HTMLButtonElement>("save"); btn.disabled = true; status("сохраняю…");
     try {
       const isNew = !file;
-      const path = file || `src/content/posts/${f.slug}.md`;
-      if (isNew && (await gh(path)).ok) { status("Текст с таким адресом уже есть. Придумайте другой адрес."); return; }
-      const r = await put(path, enc(compose()), `${isNew ? "Новый текст" : "Правка"}: ${f.slug}`, sha);
-      if (r.status === 409 || r.status === 422) { status("Текст успели изменить в другом месте. Ваш вариант сохранён в браузере: обновите страницу и откройте его."); return; }
+      const path = file || `${K.dir}${f.slug}.md`;
+      if (isNew && (await gh(path)).ok) { status("Такой адрес уже занят. Придумайте другой."); return; }
+      const r = await put(path, enc(compose()), `${K.msg[isNew ? 0 : 1]}: ${f.slug || path.split("/").pop()}`, sha);
+      if (r.status === 409 || r.status === 422) { status("Файл успели изменить в другом месте. Ваш вариант сохранён в браузере: обновите страницу и откройте его."); return; }
       if (r.status === 401) { status("Ключ больше не действует. Выйдите и войдите с новым ключом."); return; }
-      if (!r.ok) { status(`GitHub ответил ошибкой ${r.status}. Ваш текст сохранён в браузере, попробуйте ещё раз.`); return; }
+      if (!r.ok) { status(`GitHub ответил ошибкой ${r.status}. Ваш вариант сохранён в браузере, попробуйте ещё раз.`); return; }
       sha = (await r.json()).content.sha;
       store.del(draftKey());
-      remember({ file: path, title: f.title.trim(), stage: f.stage, draft: f.draft });
+      remember({ file: path, title: f.title.trim(), stage: f.stage, draft: f.draft, kind });
       if (isNew) { file = path; history.replaceState(null, "", `/write/?file=${encodeURIComponent(path)}`); $("slug").readOnly = true; origDate = new Date(`${f.date}T12:00:00Z`); }
-      saved = JSON.stringify(form()); showOpen(f.slug);
-      status(f.draft ? "Сохранено в черновики. Найти его: «← черновики и тексты». Читатели его не видят." : "Сохранено. На сайте — через пару минут.");
-    } catch { status("Нет связи с GitHub. Текст сохранён в браузере, попробуйте ещё раз."); }
+      saved = JSON.stringify(form()); showOpen(K.url(f.slug));
+      status(kind === "posts" && f.draft ? "Сохранено в черновики. Найти его: «← редактор». Читатели его не видят." : "Сохранено. На сайте — через пару минут.");
+    } catch { status("Нет связи с GitHub. Ваш вариант сохранён в браузере, попробуйте ещё раз."); }
     finally { btn.disabled = false; }
   });
 
@@ -331,25 +432,28 @@ const posts = (await getCollection("posts")).sort((a, b) => +b.data.date - +a.da
   }));
 
   // недавно сохранённое: список на странице собран при последней сборке сайта, а сохранение приходит на сайт через пару минут
-  type Recent = { file: string; title: string; stage: string; draft: boolean; t?: number };
+  type Recent = { file: string; title: string; stage: string; draft: boolean; kind?: Kind; t?: number };
   // через сутки сайт точно пересобран, дальше верим списку со страницы
   const recent = (): Recent[] => { try { return (JSON.parse(store.get("write:recent") ?? "[]") as Recent[]).filter((r) => Date.now() - (r.t ?? 0) < 864e5); } catch { return []; } };
   function remember(r: Recent) { store.set("write:recent", JSON.stringify([{ ...r, t: Date.now() }, ...recent().filter((x) => x.file !== r.file)].slice(0, 30))); }
   function fillPick() {
     for (const r of recent().reverse()) {
+      const list = KINDS[r.kind ?? "posts"].list(r.draft);
+      if (!list) continue;
       let li = document.querySelector<HTMLLIElement>(`#pick li[data-file="${CSS.escape(r.file)}"]`);
       if (!li) { li = document.createElement("li"); li.dataset.file = r.file; li.innerHTML = '<a class="t"></a><div class="meta">сохранено, на сайте через пару минут</div>'; }
       const a = li.querySelector("a")!;
       a.textContent = r.title; a.dataset.stage = r.stage; a.href = `/write/?file=${encodeURIComponent(r.file)}`;
-      $(r.draft ? "list-draft" : "list-pub").prepend(li);
+      $(list).prepend(li);
     }
-    // начатый, но ни разу не сохранённый текст
-    const local = store.get("write:new");
-    if (local) {
+    // начатое, но ни разу не сохранённое
+    for (const [key, list, href] of [["write:new", "list-draft", "/write/?new=1"], ["write:new:concepts", "list-concepts", "/write/?new=concept"]]) {
+      const local = store.get(key);
+      if (!local) continue;
       const li = document.createElement("li");
-      li.innerHTML = '<a class="t" data-stage="росток" href="/write/?new=1"></a><div class="meta">ещё не сохранён — только в этом браузере</div>';
+      li.innerHTML = `<a class="t" data-stage="росток" href="${href}"></a><div class="meta">ещё не сохранено — только в этом браузере</div>`;
       li.querySelector("a")!.textContent = JSON.parse(local).title || "Без названия";
-      $("list-draft").prepend(li);
+      $(list).prepend(li);
     }
     $("none-draft").hidden = $("list-draft").children.length > 0;
   }
