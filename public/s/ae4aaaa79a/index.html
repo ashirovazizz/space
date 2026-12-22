@@ -6,39 +6,41 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
 <title>DH: ракетный чат — итоги 2026</title>
+<link rel="stylesheet" href="f/fonts.css">
 <style>
   body { margin: 0; background: #17133D; color: #fff; font: 16px/1.5 system-ui, sans-serif; }
-  main { max-width: 1080px; margin: 0 auto; padding: 0; }
-  .sheet { position: relative; overflow: hidden; margin: 0 auto 24px; }
-  .sheet iframe { position: absolute; top: 0; left: 0; border: 0; width: 1080px; transform-origin: 0 0; display: block; }
-  p { text-align: center; opacity: .8; padding: 24px 16px; }
+  main { margin: 0 auto; max-width: 1080px; }
+  .sheet { width: 1080px; margin: 0 auto 24px; }
+  p.msg { text-align: center; opacity: .8; padding: 24px 16px; }
 </style>
 </head>
 <body>
-<main id="m"><p>загружаю…</p></main>
+<main id="m"><p class="msg">загружаю…</p></main>
 <script>
 // Страницы лежат зашифрованными; ключ — в части ссылки после «#», она не уходит на сервер.
-// Холсты нарисованы шириной 1080 px: на узком экране уменьшаем их целиком, текст остаётся векторным.
+// Разметка вставляется прямо в страницу (в shadow DOM, чтобы стили не смешивались): текст живой и чёткий,
+// его можно выделять и искать. Холсты шириной 1080 px на узком экране уменьшаются через CSS zoom — без размытия.
 (async () => {
   const m = document.getElementById("m");
-  const SHEETS = [{ n: 1, h: 3140, title: "Год в 6 466 сообщениях" }, { n: 2, h: 2860, title: "О чём мы говорили" }];
   try {
     const b64 = location.hash.slice(1).replace(/-/g, "+").replace(/_/g, "/");
     const raw = Uint8Array.from(atob(b64 + "===".slice((b64.length + 3) % 4)), (c) => c.charCodeAt(0));
     const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
-    const frames = [];
-    for (const s of SHEETS) {
-      const buf = new Uint8Array(await (await fetch(`${s.n}.bin`, { cache: "no-store" })).arrayBuffer());
+    const sheets = [];
+    for (const n of [1, 2]) {
+      const buf = new Uint8Array(await (await fetch(`${n}.bin`, { cache: "no-store" })).arrayBuffer());
       const html = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12) }, key, buf.slice(12)));
-      const box = document.createElement("div"); box.className = "sheet";
-      const f = document.createElement("iframe");
-      f.title = s.title; f.setAttribute("sandbox", "allow-same-origin"); f.style.height = s.h + "px"; f.srcdoc = html;
-      box.append(f); frames.push([box, f, s.h]);
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      doc.querySelectorAll("script, link").forEach((x) => x.remove());
+      const styles = [...doc.querySelectorAll("style")].map((s) => s.textContent.replace(/\bhtml\s*,\s*body\b|\bbody\b/g, ":host")).join("\n");
+      const el = document.createElement("section"); el.className = "sheet";
+      el.attachShadow({ mode: "open" }).innerHTML = `<style>:host{display:block}${styles}</style>${doc.body.innerHTML}`;
+      sheets.push(el);
     }
-    m.replaceChildren(...frames.map(([b]) => b));
-    const fit = () => { const w = Math.min(1080, m.clientWidth || innerWidth); for (const [b, f, h] of frames) { const k = w / 1080; f.style.transform = `scale(${k})`; b.style.width = w + "px"; b.style.height = h * k + "px"; } };
+    m.replaceChildren(...sheets);
+    const fit = () => { const k = Math.min(1, document.documentElement.clientWidth / 1080); for (const s of sheets) s.style.zoom = String(k); };
     addEventListener("resize", fit); fit();
-  } catch { m.innerHTML = "<p>Эта страница открывается только по полной ссылке.</p>"; }
+  } catch { m.innerHTML = '<p class="msg">Эта страница открывается только по полной ссылке.</p>'; }
 })();
 </script>
 </body>
